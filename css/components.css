@@ -50,6 +50,7 @@
   top: calc(100% + 10px);
   right: 0;
   width: 280px;
+  max-width: calc(100vw - 24px);
   background-color: var(--color-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -518,8 +519,10 @@
   padding-bottom: 10px;
   border-bottom: 1px solid var(--color-border-subtle);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
 }
 
 .lesson-list-badge {
@@ -584,7 +587,9 @@
 
 .activity-label {
   flex: 1;
+  min-width: 0;
   line-height: 1.4;
+  overflow-wrap: break-word;
 }
 
 .activity-prefix {
@@ -598,12 +603,15 @@
   border-radius: var(--radius-full);
   background-color: var(--color-success-bg);
   color: var(--color-success);
+  flex-shrink: 0;
 }
 
 .search-result-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   margin-bottom: 12px;
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
@@ -657,6 +665,9 @@
 .modal-card {
   width: 100%;
   max-width: 560px;
+  max-height: calc(100vh - 24px);
+  display: flex;
+  flex-direction: column;
   background-color: var(--color-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -668,8 +679,10 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  gap: 10px;
   padding: 16px 20px;
   border-bottom: 1px solid var(--color-border-subtle);
+  flex-shrink: 0;
 }
 
 .modal-eyebrow {
@@ -690,6 +703,7 @@
   font-size: var(--text-lg);
   font-weight: 600;
   color: var(--color-text);
+  overflow-wrap: break-word;
 }
 
 .modal-close-btn {
@@ -700,6 +714,7 @@
   color: var(--color-text-secondary);
   width: 32px;
   height: 32px;
+  flex-shrink: 0;
   border-radius: var(--radius-sm);
 }
 
@@ -709,19 +724,23 @@
 }
 
 .modal-body {
+  flex: 1;
+  min-height: 0;
   padding: 18px 20px;
-  max-height: 60vh;
+  max-height: 68vh;
   overflow-y: auto;
 }
 
 .modal-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
   padding: 14px 20px;
   border-top: 1px solid var(--color-border-subtle);
   background-color: var(--color-bg-subtle);
+  flex-shrink: 0;
 }
 
 /* Sample Flashcard / Vocab Preview inside Modal */
@@ -868,14 +887,17 @@
 .learncourse-nav-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-left: auto;
 }
 
 .lesson-nav-controls {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   margin-right: 4px;
+  flex-shrink: 0;
 }
 
 .lesson-nav-link {
@@ -886,6 +908,7 @@
   font-weight: 500;
   color: var(--color-primary);
   border-radius: var(--radius-sm);
+  white-space: nowrap;
   transition: background-color 0.14s ease, opacity 0.14s ease;
 }
 
@@ -1289,6 +1312,8 @@
 
 .termlist-pager {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   gap: 6px;
 }
 
@@ -1759,8 +1784,9 @@
 
 .review-stats {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px 10px;
   font-size: var(--text-sm);
 }
 
@@ -3121,6 +3147,8 @@
    ========================================================================== */
 .td-tabs {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   gap: 8px;
   margin-bottom: 14px;
 }
@@ -3450,21 +3478,74 @@
 }
 
 /* ==========================================================================
+   Safe Wrapping & Flex Guards (All Screen Sizes)
+   ========================================================================== */
+.learncourse-heading-xl,
+.learncourse-heading,
+.termlist-heading,
+.termlist-meaning,
+.termlist-examples,
+.pronun-panel,
+.sw-paragraph-en,
+.sw-paragraph-vi,
+.quiz-question-title,
+.quiz-variant,
+.grammar-q-text,
+.grammar-radio-opt,
+.reading-passage-card,
+.part-transcript-box,
+.lecture-article,
+.td-sentence-box,
+.fc-front-word,
+.dictation-vi-meaning,
+.dictation-en-def {
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.termlist-phonetic {
+  overflow-wrap: anywhere;
+}
+
+.review-controls-group,
+.grammar-mcq-actions,
+.review-hub-card-actions {
+  flex-wrap: wrap;
+}
+
+.td-inline-input {
+  max-width: 100%;
+}
+
+/* ==========================================================================
    Mobile Component Polish (Touch-friendly spacing & zero overflow)
    ========================================================================== */
 @media (max-width: 640px) {
+  .content-header {
+    padding: 14px 0 12px;
+  }
+
   .contentblock {
-    padding: 16px 14px;
+    padding: 15px 13px;
     border-radius: 14px;
     margin-bottom: 14px;
   }
 
   .learncourse-heading-xl {
-    font-size: 1.35rem;
+    font-size: 1.3rem;
   }
 
   .learncourse-heading {
-    font-size: 1.02rem;
+    font-size: 1rem;
+  }
+
+  .btn {
+    white-space: normal;
+    text-align: center;
+    height: auto;
+    min-height: 40px;
+    padding: 8px 14px;
+    line-height: 1.3;
   }
 
   .search-form {
@@ -3474,54 +3555,214 @@
   .search-form .btn {
     padding: 0 14px;
     font-size: 13px;
+    white-space: nowrap;
   }
 
   .learncourse-unit-lesson-activity {
-    padding: 10px 10px;
-    gap: 10px;
+    padding: 10px 8px;
+    gap: 8px;
   }
 
   .lesson-nav-controls {
-    gap: 6px;
+    gap: 4px;
+    margin-right: 0;
   }
 
   .lesson-nav-link {
-    font-size: 12px;
-    padding: 4px 4px;
+    font-size: 11.5px;
+    padding: 4px 5px;
+  }
+
+  .flashcard-play-wrap {
+    padding-top: 12px;
+    gap: 8px;
+  }
+
+  .flashcard-play-wrap .btn-sky,
+  .btn-podcast-launch {
+    min-width: 0;
+    flex: 1 1 100%;
+    width: 100%;
+    font-size: var(--text-sm);
+  }
+
+  .flashcard-toolbar {
+    gap: 8px;
+  }
+
+  .termlist-filter-input {
+    width: 100%;
+  }
+
+  .termlist-item {
+    padding: 14px 13px;
+  }
+
+  .termlist-item-media {
+    width: 100% !important;
+  }
+
+  .termlist-heading {
+    font-size: 1.05rem;
+  }
+
+  .sw-paragraph-card {
+    padding: 14px 13px;
+  }
+
+  .sw-podcast-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 12px;
+  }
+
+  .sw-podcast-actions {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .pronun-panel {
+    padding: 10px 11px;
+  }
+
+  .rem-floating-popup {
+    left: 12px;
+    right: 12px;
+    bottom: 62px;
+    width: auto;
+    max-width: none;
+    padding: 14px;
+  }
+
+  .toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
+  }
+
+  .toast {
+    word-break: break-word;
+  }
+
+  .modal-overlay {
+    padding: 10px;
+  }
+
+  .modal-header {
+    padding: 12px 14px;
+  }
+
+  .modal-title {
+    font-size: 1rem;
+  }
+
+  .modal-body {
+    padding: 14px;
+    max-height: 68vh;
+  }
+
+  .modal-footer {
+    padding: 10px 14px;
   }
 
   .quiz-question-card {
-    padding: 22px 16px 20px;
+    padding: 20px 14px 18px;
   }
 
   .quiz-question-title {
-    font-size: 1.1rem;
+    font-size: 1.08rem;
+  }
+
+  .quiz-variant {
+    padding: 11px 13px;
+    font-size: var(--text-sm);
   }
 
   .flashcard-3d {
     min-height: 300px;
   }
 
+  .flashcard-face {
+    padding: 18px 14px;
+  }
+
   .fc-front-word {
-    font-size: 1.6rem;
+    font-size: 1.55rem;
   }
 
   .review-controls {
     justify-content: center;
   }
 
+  .review-controls-group {
+    justify-content: center;
+  }
+
+  .review-hub-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .plyr-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .plyr-progress-wrap {
+    min-width: 110px;
+  }
+
+  .dictation-card,
+  .listening-card {
+    padding: 14px 12px;
+  }
+
+  .td-sentence-box {
+    padding: 14px 12px;
+    font-size: 0.98rem;
+    line-height: 1.95;
+  }
+
+  .reading-passage-card {
+    padding: 14px 12px;
+    font-size: 0.92rem;
+  }
+
   .learncourse-bottom-bar {
-    height: calc(48px + env(safe-area-inset-bottom, 0px));
+    height: auto;
+    min-height: calc(48px + env(safe-area-inset-bottom, 0px));
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
+  .bottom-complete-btn {
+    padding: 8px 12px;
+    font-size: 11.5px;
+    line-height: 1.3;
+    text-align: center;
+    white-space: normal;
+  }
+
   .lecture-slide-canvas {
-    padding: 18px 16px;
+    padding: 18px 14px;
     min-height: 240px;
   }
 
   .lecture-article {
-    padding: 16px 14px;
+    padding: 16px 13px;
     overflow-x: auto;
+  }
+
+  .lecture-table {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+
+  .yt-lock-input-row {
+    flex-wrap: wrap;
+  }
+
+  .yt-lock-input {
+    min-width: 0;
   }
 }

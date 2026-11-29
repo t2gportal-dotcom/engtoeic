@@ -809,16 +809,68 @@
     padding: 0 12px;
   }
 
+  .sp-hero-header {
+    padding: 14px 0 10px;
+    gap: 10px;
+  }
+
+  .sp-hero-actions {
+    width: 100%;
+  }
+
+  .sp-hero-actions .btn {
+    flex: 1 1 auto;
+  }
+
   .sp-studio-card {
     padding: 16px 14px;
   }
 
   .sp-question-text {
     font-size: 1.15rem;
+    overflow-wrap: break-word;
+  }
+
+  .sp-transcript-body,
+  .sp-live-transcript,
+  .sp-sample-text,
+  .sp-vi-hint-box,
+  .sp-history-q,
+  .sp-history-t {
+    overflow-wrap: break-word;
+  }
+
+  .sp-stage-box {
+    padding: 14px 12px;
   }
 
   .sp-timer-display {
     font-size: 2.2rem;
+  }
+
+  .sp-audio-player-box audio {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .sp-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sp-prompt-nav,
+  .sp-bottom-tabs,
+  .sp-cat-manage-row {
+    flex-wrap: wrap;
+  }
+
+  .sp-prompt-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .sp-prompt-row-right {
+    justify-content: flex-start !important;
   }
 
   .sp-form-grid {

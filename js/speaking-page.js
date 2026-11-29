@@ -1109,7 +1109,7 @@
                       <div style="font-size:14px; font-weight:600; color:var(--color-text); line-height:1.4;">${idx + 1}. ${APP.escapeHtml(p.question)}</div>
                       ${p.viHint ? `<div style="font-size:12px; color:var(--color-text-muted); margin-top:2px;">${APP.escapeHtml(p.viHint)}</div>` : ""}
                     </div>
-                    <div style="display:flex; align-items:center; gap:6px; flex-shrink:0; flex-wrap:wrap; justify-content:flex-end;">
+                    <div class="sp-prompt-row-right" style="display:flex; align-items:center; gap:6px; flex-shrink:0; flex-wrap:wrap; justify-content:flex-end;">
                       ${p.tag ? `<span class="sp-badge-pill sp-badge-tag">${APP.escapeHtml(p.tag)}</span>` : ""}
                       <span class="sp-badge-pill sp-badge-level">${APP.escapeHtml(p.level || "B1-B2")}</span>
                       ${times > 0 ? `<span class="activity-status-pill">${times}x</span>` : ""}

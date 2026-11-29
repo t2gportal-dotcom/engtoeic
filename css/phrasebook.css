@@ -169,15 +169,19 @@
   font-weight: 700;
   line-height: 1.5;
   color: var(--color-text);
+  overflow-wrap: break-word;
 }
 
 .pb-slot {
-  display: inline-block;
-  padding: 0 6px;
+  display: inline;
+  padding: 1px 6px;
   border-radius: 5px;
   background-color: var(--color-blue-50);
   color: var(--color-primary);
   font-weight: 600;
+  overflow-wrap: anywhere;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 [data-theme="dark"] .pb-slot {
@@ -189,18 +193,24 @@
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
   line-height: 1.5;
+  overflow-wrap: break-word;
 }
 
 .pb-avoid-box {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  padding: 5px 10px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 10px;
   border-radius: var(--radius-sm);
   background-color: rgba(239, 68, 68, 0.08);
   color: var(--color-danger);
   font-size: 12px;
+  line-height: 1.45;
   margin-bottom: 10px;
+  overflow-wrap: break-word;
 }
 
 .pb-audio-row {
@@ -253,11 +263,26 @@
     padding: 0 12px;
   }
 
+  .pb-hero {
+    padding: 14px 0 10px;
+    gap: 10px;
+  }
+
+  .pb-toolbar .search-input-wrap {
+    min-width: 0;
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
   .pb-card {
     padding: 14px;
   }
 
   .pb-english {
     font-size: 1rem;
+  }
+
+  .pb-situation {
+    overflow-wrap: break-word;
   }
 }

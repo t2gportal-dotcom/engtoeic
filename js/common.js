@@ -835,7 +835,7 @@ window.BT_TOEIC_APP = (function () {
         <div class="modal-body" id="remModalBody" style="max-height: 70vh;"></div>
         <div class="modal-footer" style="justify-content: space-between; flex-wrap: wrap;">
           <button type="button" class="btn btn-outline" id="remTestBtn" style="height:38px; padding:0 14px;">Gửi thử thông báo</button>
-          <div style="display:flex; gap:8px;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
             <button type="button" class="btn btn-outline" id="remCancelBtn" style="height:38px; padding:0 14px;">Đóng</button>
             <button type="button" class="btn btn-primary" id="remSaveBtn" style="height:38px; padding:0 18px;">Lưu cài đặt</button>
           </div>

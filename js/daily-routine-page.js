@@ -352,9 +352,9 @@
             <h2 class="learncourse-heading" style="margin:0;">Kế hoạch 4 chặng hôm nay (${checkedTotal}/${totalBlocks})</h2>
             <div style="font-size:12.5px; color:var(--color-text-secondary); margin-top:2px;">Tích vào vòng tròn sau khi hoàn thành từng phần — tự động lưu vào <code>data/daily-routine.json</code>.</div>
           </div>
-          <div style="display:flex; align-items:center; gap:8px;">
+          <div class="dr-routine-topic-wrap" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <label for="drSwTopicSelect" style="font-size:12px; font-weight:600; color:var(--color-text-muted);">Chủ đề Software đang học:</label>
-            <select id="drSwTopicSelect" class="form-control" style="height:34px; width:auto; padding:4px 10px; font-size:12.5px;">${topicSelectorHtml}</select>
+            <select id="drSwTopicSelect" class="form-control" style="height:34px; width:auto; max-width:100%; padding:4px 10px; font-size:12.5px;">${topicSelectorHtml}</select>
           </div>
         </div>
 
@@ -407,8 +407,8 @@
                     .map(
                       (p) => `
                     <div style="margin-bottom:8px;">
-                      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                        <strong style="color:var(--color-text);">${APP.escapeHtml(p.english)}</strong>
+                      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                        <strong style="color:var(--color-text); flex:1 1 200px; min-width:0;">${APP.escapeHtml(p.english)}</strong>
                         <button type="button" class="audio-btn" data-speak="${APP.escapeHtml(p.english.replace(/[\[\]]/g, ""))}" data-lang="en-US">${APP.ICONS.speaker}<span>Nghe</span></button>
                       </div>
                       <div style="font-size:12px; color:var(--color-text-muted);">${APP.escapeHtml(p.vietnamese)}</div>
@@ -439,8 +439,8 @@
                 picks.todayPara
                   ? `
                 <div class="dr-preview-box">
-                  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
-                    <strong>${APP.escapeHtml(picks.todayPara.title)}</strong>
+                  <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+                    <strong style="flex:1 1 200px; min-width:0;">${APP.escapeHtml(picks.todayPara.title)}</strong>
                     <button type="button" class="audio-btn" data-speak="${APP.escapeHtml(picks.todayPara.english.replace(/[\[\]]/g, ""))}" data-lang="en-US">${APP.ICONS.speaker}<span>Nghe mẫu</span></button>
                   </div>
                   <div style="color:var(--color-text-secondary);">${APP.formatExampleHtml(picks.todayPara.english)}</div>
@@ -467,8 +467,8 @@
                 picks.todaySpeaking
                   ? `
                 <div class="dr-preview-box">
-                  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                    <strong>${APP.escapeHtml(picks.todaySpeaking.question)}</strong>
+                  <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                    <strong style="flex:1 1 200px; min-width:0;">${APP.escapeHtml(picks.todaySpeaking.question)}</strong>
                     <button type="button" class="audio-btn" data-speak="${APP.escapeHtml(picks.todaySpeaking.question)}" data-lang="en-US">${APP.ICONS.speaker}<span>Nghe</span></button>
                   </div>
                   <div style="font-size:12px; color:var(--color-text-muted); margin-top:4px;">${APP.escapeHtml(picks.todaySpeaking.viHint)}</div>

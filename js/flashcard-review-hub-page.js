@@ -109,7 +109,7 @@
           ? `
         <div class="contentblock" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding: 14px 18px;">
           <label for="addListSelect" style="font-size: 14px; font-weight: 500;">Thêm List vào ôn tập nhanh:</label>
-          <select id="addListSelect" class="dictation-mode-select" style="height:36px; min-width: 180px;">
+          <select id="addListSelect" class="dictation-mode-select" style="height:36px; min-width: 0; flex: 1 1 180px; max-width: 100%;">
             ${addOptionsHtml}
           </select>
           <button type="button" class="btn btn-primary" id="addListBtn" style="height:36px; padding:0 16px;">+ Thêm List</button>
