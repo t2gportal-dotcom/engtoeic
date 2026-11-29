@@ -142,7 +142,21 @@ window.BT_TOEIC_AUTH = (function () {
     window.location.replace("login.html");
   }
 
+  function canAccessVideos() {
+    const session = getSession();
+    return Boolean(session && session.username === "baotran");
+  }
+
+  function syncVideoAccessAttr() {
+    try {
+      document.documentElement.setAttribute("data-can-video", canAccessVideos() ? "1" : "0");
+    } catch (_) {
+      /* ignore */
+    }
+  }
+
   function requireAuth() {
+    syncVideoAccessAttr();
     if (getSession()) return true;
     const currentFile = (window.location.pathname.split("/").pop() || "index.html") + window.location.search;
     const nextParam = currentFile && !currentFile.startsWith("login.html") ? `?next=${encodeURIComponent(currentFile)}` : "";
@@ -150,10 +164,21 @@ window.BT_TOEIC_AUTH = (function () {
     return false;
   }
 
+  function requireVideoAccess() {
+    if (!requireAuth()) return false;
+    if (canAccessVideos()) return true;
+    window.location.replace("index.html");
+    return false;
+  }
+
+  syncVideoAccessAttr();
+
   return {
     getSession,
+    canAccessVideos,
     login,
     logout,
-    requireAuth
+    requireAuth,
+    requireVideoAccess
   };
 })();

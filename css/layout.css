@@ -573,9 +573,46 @@
   z-index: 890;
 }
 
+/* Restrict Video navigation strictly to authorized account (baotran) */
+html:not([data-can-video="1"]) .topnav-links li:has(> a[href="videos.html"]),
+html:not([data-can-video="1"]) a.mobile-topnav-pill[href="videos.html"],
+html:not([data-can-video="1"]) a.user-dropdown-item[href="videos.html"] {
+  display: none !important;
+}
+
+.mobile-topnav-pill {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+  color: var(--color-text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.mobile-topnav-pill:hover,
+.mobile-topnav-pill.is-current {
+  background-color: var(--color-blue-50);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+[data-theme="dark"] .mobile-topnav-pill.is-current {
+  color: #a5b4fc;
+}
+
 @media (max-width: 1120px) {
   .topnav-links {
     display: none;
+  }
+
+  .mobile-topnav-pill {
+    display: inline-flex;
   }
 }
 

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-28T16:45:00.000Z",
+  "categories": [
+    {
+      "id": "speaking",
+      "name": "Speaking",
+      "description": "Luyện nói, phản xạ và phát âm tiếng Anh",
+      "color": "#4f46e5"
+    },
+    {
+      "id": "listening",
+      "name": "Listening",
+      "description": "Luyện nghe chủ động, podcast và hội thoại",
+      "color": "#10b981"
+    },
+    {
+      "id": "shadowing",
+      "name": "Shadowing",
+      "description": "Nghe và nhại theo ngữ điệu người bản xứ",
+      "color": "#f59e0b"
+    },
+    {
+      "id": "daily-english",
+      "name": "Giao tiếp thực tế",
+      "description": "Tình huống giao tiếp công sở và đời sống hằng ngày",
+      "color": "#0ea5e9"
+    }
+  ],
+  "videos": []
+}

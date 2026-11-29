@@ -1,8 +1,9 @@
 /* BT TOEIC — Lightweight Service Worker for PWA install & fast asset caching */
-const CACHE_NAME = "bt-toeic-shell-v1";
+const CACHE_NAME = "bt-toeic-shell-v2";
 const SHELL_ASSETS = [
   "./login.html",
   "./index.html",
+  "./videos.html",
   "./manifest.json",
   "./css/tokens.css",
   "./css/layout.css",
@@ -32,6 +33,7 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith("/api/")) return;
 
   /* Cache-first for compressed WebP images & icons */
   if (url.pathname.includes("/assets/")) {

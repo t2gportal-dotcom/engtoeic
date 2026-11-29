@@ -222,7 +222,29 @@ window.BT_TOEIC_APP = (function () {
     applyTheme(getTheme());
     registerServiceWorker();
 
+    const canVideo = Boolean(window.BT_TOEIC_AUTH && window.BT_TOEIC_AUTH.canAccessVideos && window.BT_TOEIC_AUTH.canAccessVideos());
+    if (!canVideo) {
+      document.querySelectorAll('a[href="videos.html"]').forEach((link) => {
+        const li = link.closest("li");
+        if (li && li.parentElement && li.parentElement.classList.contains("topnav-links")) {
+          li.remove();
+        } else {
+          link.remove();
+        }
+      });
+    }
+
     const switchBtn = document.getElementById("darkModeSwitch");
+    if (canVideo && switchBtn && !document.querySelector(".mobile-topnav-pill")) {
+      const topnavRight = switchBtn.parentElement;
+      if (topnavRight) {
+        const mobileVideoLink = document.createElement("a");
+        mobileVideoLink.href = "videos.html";
+        mobileVideoLink.className = "mobile-topnav-pill";
+        mobileVideoLink.textContent = "Video";
+        topnavRight.insertBefore(mobileVideoLink, switchBtn);
+      }
+    }
     if (switchBtn) {
       switchBtn.addEventListener("click", () => {
         const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
