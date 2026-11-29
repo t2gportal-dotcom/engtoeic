@@ -270,6 +270,116 @@
   box-shadow: var(--shadow-primary);
 }
 
+.sidebar-section-heading {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+  padding: 8px 12px 4px;
+}
+
+.sidebar-section-heading.has-divider {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.sidebar-streak-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  background-color: rgba(245, 158, 11, 0.16);
+  color: #d97706;
+  flex-shrink: 0;
+}
+
+.learncourse-sidebar-item.is-active .sidebar-streak-pill {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+/* Shared JSON Database Sync Bar (used by Video, Phrasebook, Speaking, Daily Routine) */
+.json-db-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 15px;
+  margin-bottom: 16px;
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.json-db-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.json-db-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background-color: var(--color-warning);
+}
+
+.json-db-dot.is-synced {
+  background-color: var(--color-success);
+  box-shadow: 0 0 0 4px var(--color-success-bg);
+}
+
+.json-db-text {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+.json-db-text strong {
+  color: var(--color-text);
+}
+
+.json-db-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.json-db-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg-subtle);
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 600;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.json-db-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background-color: var(--color-blue-50);
+}
+
+.json-db-btn.is-connected {
+  border-color: var(--color-success);
+  color: var(--color-success);
+  background-color: var(--color-success-bg);
+}
+
 [data-theme="dark"] .learncourse-sidebar-item.is-active {
   color: #ffffff;
 }
@@ -573,10 +683,12 @@
   z-index: 890;
 }
 
-/* Restrict Video navigation strictly to authorized account (baotran) */
+/* Restrict Video navigation and Admin-only controls strictly to Admin (baotran) */
 html:not([data-can-video="1"]) .topnav-links li:has(> a[href="videos.html"]),
 html:not([data-can-video="1"]) a.mobile-topnav-pill[href="videos.html"],
-html:not([data-can-video="1"]) a.user-dropdown-item[href="videos.html"] {
+html:not([data-can-video="1"]) a.user-dropdown-item[href="videos.html"],
+html:not([data-is-admin="1"]) .admin-only,
+html:not([data-is-admin="1"]) #spSidebarManageCatsBtn {
   display: none !important;
 }
 

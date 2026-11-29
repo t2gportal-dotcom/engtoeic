@@ -16,16 +16,7 @@
   });
 
   function renderSidebar() {
-    sidebarMenuList.innerHTML = APP.DATA.course.menus
-      .map((menu) => {
-        const activeClass = menu.id === activeMenuId ? " is-active" : "";
-        return `
-          <a href="${APP.getMenuHref(menu.id)}" class="learncourse-sidebar-item${activeClass}">
-            <span>${APP.escapeHtml(menu.title)}</span>
-          </a>
-        `;
-      })
-      .join("");
+    APP.renderCourseSidebar(sidebarMenuList, activeMenuId);
   }
 
   function renderBreadcrumb() {

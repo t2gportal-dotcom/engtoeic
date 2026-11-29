@@ -781,8 +781,8 @@
     } else {
       const canFs = "showOpenFilePicker" in window;
       statusHtml = state.needsFilePermission
-        ? `<strong>Chờ cấp quyền ghi file ${APP.escapeHtml(state.fileHandleName)}</strong> &bull; Nhấn kết nối lại để tự động lưu trực tiếp.`
-        : `<strong>Chế độ trình duyệt (data/videos.json)</strong> &bull; Dữ liệu lưu trên trình duyệt; nhấn <strong>Kết nối file JSON</strong> để ghi thẳng vào <code>data/videos.json</code>.`;
+        ? `<strong>Chờ cấp quyền ghi file ${APP.escapeHtml(state.fileHandleName)}</strong> &bull; Nhấn kết nối lại để tự động lưu vào source code.`
+        : `<strong>Chưa ghi thẳng vào <code>data/videos.json</code>!</strong> Để giữ video khi chạy lại/deploy: hãy mở bằng <code>start-app.bat</code> (<code>node server.js</code>), hoặc nhấn <strong>Kết nối file videos.json</strong>, hoặc <strong>Tải videos.json</strong> chép vào thư mục <code>data/</code>.`;
       if (canFs) {
         connectBtnHtml = `<button type="button" class="json-db-btn" id="connectJsonBtn">${
           state.needsFilePermission ? "Kết nối lại file JSON" : "Kết nối file videos.json"

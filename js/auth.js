@@ -142,14 +142,20 @@ window.BT_TOEIC_AUTH = (function () {
     window.location.replace("login.html");
   }
 
-  function canAccessVideos() {
+  function isAdmin() {
     const session = getSession();
     return Boolean(session && session.username === "baotran");
   }
 
+  function canAccessVideos() {
+    return isAdmin();
+  }
+
   function syncVideoAccessAttr() {
     try {
-      document.documentElement.setAttribute("data-can-video", canAccessVideos() ? "1" : "0");
+      const adminFlag = isAdmin() ? "1" : "0";
+      document.documentElement.setAttribute("data-can-video", adminFlag);
+      document.documentElement.setAttribute("data-is-admin", adminFlag);
     } catch (_) {
       /* ignore */
     }
@@ -175,6 +181,7 @@ window.BT_TOEIC_AUTH = (function () {
 
   return {
     getSession,
+    isAdmin,
     canAccessVideos,
     login,
     logout,

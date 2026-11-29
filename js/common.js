@@ -117,6 +117,8 @@ window.BT_TOEIC_APP = (function () {
   }
 
   function getMenuHref(menuId) {
+    if (menuId === "daily-routine") return "daily-routine.html";
+    if (menuId === "phrasebook") return "phrasebook.html";
     if (menuId === "vocab-toeic") return "index.html";
     if (menuId === "software-vocab") return "software-vocab.html";
     if (menuId === "grammar-toeic") return "grammar.html";
@@ -127,6 +129,63 @@ window.BT_TOEIC_APP = (function () {
     const partMatch = /^part-([1-7])$/.exec(menuId);
     if (partMatch) return `part.html?part=${partMatch[1]}`;
     return `index.html?menu=${encodeURIComponent(menuId)}`;
+  }
+
+  function getCachedDailyStreak() {
+    try {
+      const raw = localStorage.getItem("bt_toeic_db_daily-routine_v1");
+      if (!raw) return 0;
+      const parsed = JSON.parse(raw);
+      const dates = Array.isArray(parsed && parsed.completedDates) ? parsed.completedDates : [];
+      if (!dates.length) return 0;
+      const set = new Set(dates);
+      const pad = (n) => (n < 10 ? "0" + n : String(n));
+      const fmt = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      const cursor = new Date();
+      if (!set.has(fmt(cursor))) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      let streak = 0;
+      while (set.has(fmt(cursor))) {
+        streak++;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      return streak;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  function renderCourseSidebar(containerEl, activeMenuId) {
+    if (!containerEl) return;
+    const sections = DATA.course.menuSections || [{ id: "all", label: "" }];
+    const streak = getCachedDailyStreak();
+
+    containerEl.innerHTML = sections
+      .map((sec, sIdx) => {
+        const items = DATA.course.menus.filter((m) => (m.section || "all") === sec.id);
+        if (!items.length) return "";
+        const headingHtml = sec.label
+          ? `<div class="sidebar-section-heading${sIdx > 0 ? " has-divider" : ""}">${escapeHtml(sec.label)}</div>`
+          : "";
+        const linksHtml = items
+          .map((menu) => {
+            const isActive = menu.id === activeMenuId;
+            const badgeHtml =
+              menu.id === "daily-routine" && streak > 0
+                ? `<span class="sidebar-streak-pill" title="Chuỗi ${streak} ngày học liên tiếp">${streak}d</span>`
+                : "";
+            return `
+              <a href="${getMenuHref(menu.id)}" class="learncourse-sidebar-item${isActive ? " is-active" : ""}">
+                <span>${escapeHtml(menu.title)}</span>
+                ${badgeHtml}
+              </a>
+            `;
+          })
+          .join("");
+        return headingHtml + linksHtml;
+      })
+      .join("");
   }
 
   function getProgressStats(completedSet) {
@@ -719,6 +778,7 @@ window.BT_TOEIC_APP = (function () {
     loadPartCompletedSet,
     savePartCompletedSet,
     getMenuHref,
+    renderCourseSidebar,
     getProgressStats,
     showToast,
     speakText,

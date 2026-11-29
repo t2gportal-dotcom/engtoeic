@@ -1,0 +1,357 @@
+/* ==========================================================================
+   BT TOEIC — 20-Minute Daily Routine & Streak Tracker (daily-routine.html)
+   ========================================================================== */
+
+.dr-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 22px;
+}
+
+.dr-hero-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 0 14px;
+}
+
+.dr-subtitle {
+  margin: 5px 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+/* Streak + Timer Hero Grid */
+.dr-top-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.dr-streak-card {
+  padding: 22px 24px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #ffffff 0%, #fff8eb 100%);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  box-shadow: var(--shadow-xs);
+}
+
+[data-theme="dark"] .dr-streak-card {
+  background: linear-gradient(145deg, #1b1a17 0%, #111827 100%);
+  border-color: rgba(245, 158, 11, 0.32);
+}
+
+.dr-streak-main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.dr-flame-circle {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #f97316 0%, #f59e0b 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(249, 115, 22, 0.32);
+  flex-shrink: 0;
+}
+
+.dr-streak-num {
+  font-size: 2.1rem;
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--color-text);
+}
+
+.dr-streak-label {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+}
+
+.dr-stats-mini {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.dr-stat-pill {
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border-subtle);
+  text-align: center;
+}
+
+.dr-stat-pill strong {
+  display: block;
+  font-size: 1rem;
+  color: var(--color-text);
+}
+
+.dr-stat-pill span {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+/* 28-Day Heatmap */
+.dr-heatmap-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+
+.dr-heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 6px;
+}
+
+.dr-heat-cell {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  background-color: var(--color-bg-secondary);
+  border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.dr-heat-cell.is-done {
+  background: var(--color-success-gradient);
+  color: #ffffff;
+}
+
+.dr-heat-cell.is-today {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.25);
+}
+
+/* Focus Timer Card */
+.dr-timer-card {
+  padding: 22px 20px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #ffffff 0%, #f5f7ff 100%);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: center;
+}
+
+[data-theme="dark"] .dr-timer-card {
+  background: linear-gradient(145deg, #131c31 0%, #0f172a 100%);
+  border-color: rgba(99, 102, 241, 0.28);
+}
+
+.dr-timer-clock {
+  font-size: 2.8rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-primary);
+  margin: 10px 0 6px;
+  line-height: 1.1;
+}
+
+[data-theme="dark"] .dr-timer-clock {
+  color: #a5b4fc;
+}
+
+.dr-timer-presets {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.dr-timer-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* 4-Block Routine Checklist */
+.dr-routine-card {
+  padding: 20px 22px;
+}
+
+.dr-routine-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.dr-block-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dr-block {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg-subtle);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dr-block.is-checked {
+  border-color: rgba(16, 185, 129, 0.45);
+  background-color: var(--color-success-bg);
+}
+
+.dr-check-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--color-border-input);
+  background: var(--color-bg);
+  color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+  transition: all 0.15s ease;
+}
+
+.dr-check-btn:hover {
+  border-color: var(--color-success);
+}
+
+.dr-block.is-checked .dr-check-btn {
+  background-color: var(--color-success);
+  border-color: var(--color-success);
+  color: #ffffff;
+}
+
+.dr-block-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.dr-block-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.dr-block-title {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.dr-block-time {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-blue-50);
+  color: var(--color-primary);
+}
+
+[data-theme="dark"] .dr-block-time {
+  color: #a5b4fc;
+}
+
+.dr-block-desc {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+
+.dr-preview-box {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border-subtle);
+  margin-bottom: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.dr-word-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dr-word-chip {
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-subtle);
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+}
+
+.dr-word-chip:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.dr-block-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Custom Habits Form */
+.dr-custom-add-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.dr-custom-add-form input {
+  flex: 1;
+  min-width: 200px;
+}
+
+@media (max-width: 780px) {
+  .dr-top-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .dr-container {
+    padding: 0 12px;
+  }
+
+  .dr-heatmap-grid {
+    grid-template-columns: repeat(7, 1fr);
+  }
+}

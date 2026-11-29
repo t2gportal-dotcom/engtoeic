@@ -1,0 +1,1394 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-29T15:14:18.757Z",
+  "categories": [
+    {
+      "id": "meeting-survival",
+      "name": "Cứu nguy trong cuộc họp",
+      "description": "Xin nhắc lại, mạng lag, nói chậm hơn và câu giờ suy nghĩ tự nhiên",
+      "color": "#ef4444"
+    },
+    {
+      "id": "standup-status",
+      "name": "Daily Standup & Báo tiến độ",
+      "description": "Báo cáo hôm qua/hôm nay, báo blocker và nhờ đồng nghiệp hỗ trợ",
+      "color": "#4f46e5"
+    },
+    {
+      "id": "task-clarify",
+      "name": "Hỏi làm rõ Task & Yêu cầu",
+      "description": "Hỏi lại BA/PM khi ticket Jira chưa rõ hoặc cần chốt phạm vi",
+      "color": "#0ea5e9"
+    },
+    {
+      "id": "bug-incident",
+      "name": "Báo Bug, Debug & Production",
+      "description": "Trao đổi với QA/DevOps về tái hiện lỗi, root cause và bản hotfix",
+      "color": "#f59e0b"
+    },
+    {
+      "id": "code-review-pr",
+      "name": "Code Review & Pull Request",
+      "description": "Xin review PR, góp ý code lịch sự và giải thích khi refactor",
+      "color": "#10b981"
+    },
+    {
+      "id": "slack-email",
+      "name": "Slack / Teams & Email Remote",
+      "description": "Báo trễ deadline khéo, xin nghỉ phép (OOO), xin quyền AWS và cảm ơn",
+      "color": "#8b5cf6"
+    }
+  ],
+  "phrases": [
+    {
+      "id": "pb-m1",
+      "categoryId": "meeting-survival",
+      "situation": "Nghe không rõ do mạng lag / tiếng bị giật",
+      "english": "Sorry, you broke up for a second. Could you please repeat that last part?",
+      "vietnamese": "Xin lỗi, mạng bên bạn vừa bị giật một chút. Bạn có thể nhắc lại đoạn cuối được không?",
+      "avoid": "What? Repeat again.",
+      "favorite": true
+    },
+    {
+      "id": "pb-m2",
+      "categoryId": "meeting-survival",
+      "situation": "Người nước ngoài nói quá nhanh, muốn xin nói chậm lại",
+      "english": "Sorry to interrupt — could you speak a little slower so I don't miss any details?",
+      "vietnamese": "Xin lỗi đã ngắt lời — bạn có thể nói chậm hơn một chút để mình không bỏ sót chi tiết nào không?",
+      "avoid": "You speak too fast, I don't understand.",
+      "favorite": true
+    },
+    {
+      "id": "pb-m3",
+      "categoryId": "meeting-survival",
+      "situation": "Xác nhận lại xem mình hiểu đúng ý chưa",
+      "english": "Just to make sure I understood correctly, you want us to [do X], right?",
+      "vietnamese": "Để chắc chắn mình hiểu đúng, ý bạn là muốn tụi mình [làm X] đúng không?",
+      "avoid": "Is it [do X]?",
+      "favorite": true
+    },
+    {
+      "id": "pb-m4",
+      "categoryId": "meeting-survival",
+      "situation": "Bị hỏi bất ngờ, cần vài giây suy nghĩ",
+      "english": "That's a great question — let me think for a second before I answer.",
+      "vietnamese": "Câu hỏi rất hay — để mình suy nghĩ một giây trước khi trả lời nhé.",
+      "avoid": "Wait... um... I don't know.",
+      "favorite": false
+    },
+    {
+      "id": "pb-m5",
+      "categoryId": "meeting-survival",
+      "situation": "Chưa biết câu trả lời ngay, hẹn kiểm tra lại rồi báo",
+      "english": "I'm not 100% sure off the top of my head. Let me double-check the code and get back to you right after this call.",
+      "vietnamese": "Mình chưa nhớ chắc 100% ngay lúc này. Để mình kiểm tra lại code rồi nhắn lại bạn ngay sau cuộc họp nhé.",
+      "avoid": "I don't know, ask me later.",
+      "favorite": true
+    },
+    {
+      "id": "pb-m6",
+      "categoryId": "meeting-survival",
+      "situation": "Nhờ nói theo cách khác dễ hiểu hơn",
+      "english": "Could you rephrase that or give me a quick example?",
+      "vietnamese": "Bạn có thể diễn đạt lại theo cách khác hoặc cho mình một ví dụ nhanh được không?",
+      "avoid": "I still don't understand.",
+      "favorite": false
+    },
+    {
+      "id": "pb-m7",
+      "categoryId": "meeting-survival",
+      "situation": "Xin phép chia sẻ màn hình để chỉ trực tiếp",
+      "english": "Let me share my screen so it's easier to explain. Can everyone see it clearly?",
+      "vietnamese": "Để mình chia sẻ màn hình cho dễ giải thích nhé. Mọi người thấy rõ chưa ạ?",
+      "avoid": "Look at my screen.",
+      "favorite": false
+    },
+    {
+      "id": "pb-m8",
+      "categoryId": "meeting-survival",
+      "situation": "Đề nghị tách sang nhắn riêng sau họp nếu bàn quá sâu",
+      "english": "To save everyone's time, let's take this offline and discuss it right after standup.",
+      "vietnamese": "Để tiết kiệm thời gian của cả nhóm, mình để phần này trao đổi riêng ngay sau standup nhé.",
+      "avoid": "Stop talking about this now.",
+      "favorite": false
+    },
+    {
+      "id": "pb-m9",
+      "categoryId": "meeting-survival",
+      "situation": "Nhắc đồng nghiệp đang nói nhưng quên bật mic",
+      "english": "Hey [Name], I think you're still on mute — we can't hear you yet.",
+      "vietnamese": "À [Tên] ơi, hình như bạn vẫn đang tắt mic — tụi mình chưa nghe thấy tiếng bạn.",
+      "avoid": "You are mute. Open mic.",
+      "favorite": true
+    },
+    {
+      "id": "pb-m10",
+      "categoryId": "meeting-survival",
+      "situation": "Báo âm thanh bị vang hoặc có nhiều tạp âm nền",
+      "english": "Sorry to jump in, there's a bit of echo and background noise. Could everyone who isn't speaking mute their mic?",
+      "vietnamese": "Xin lỗi đã ngắt lời, đang có chút tiếng vang và tạp âm nền. Mọi người ai chưa phát biểu có thể tắt mic giúp không ạ?",
+      "avoid": "Too noisy, mute your mic.",
+      "favorite": false
+    },
+    {
+      "id": "pb-m11",
+      "categoryId": "meeting-survival",
+      "situation": "Xin lỗi khi vào cuộc họp trễ vài phút",
+      "english": "Sorry I'm a few minutes late — my previous call ran over. Please go ahead, I'll catch up.",
+      "vietnamese": "Xin lỗi mình vào trễ vài phút — cuộc họp trước kéo dài hơn dự kiến. Mọi người cứ tiếp tục nhé, mình sẽ theo kịp ngay.",
+      "avoid": "Sorry I late.",
+      "favorite": true
+    },
+    {
+      "id": "pb-m12",
+      "categoryId": "meeting-survival",
+      "situation": "Xin phép rời cuộc họp sớm vì có lịch trùng",
+      "english": "I'm sorry, I have a hard stop at [10:30] for another meeting. Let me know if there's anything else you need from me before I drop off.",
+      "vietnamese": "Xin lỗi mọi người, mình phải kết thúc đúng [10:30] để sang cuộc họp khác. Cho mình biết nếu còn cần gì ở phía mình trước khi mình rời nhé.",
+      "avoid": "I must leave now, bye.",
+      "favorite": false
+    },
+    {
+      "id": "pb-m13",
+      "categoryId": "meeting-survival",
+      "situation": "Hỏi xem ai vừa phát biểu hoặc hai người lỡ nói cùng lúc",
+      "english": "Oh sorry, I think we spoke at the same time — please go ahead, [Name].",
+      "vietnamese": "Ồ xin lỗi, hình như tụi mình vừa nói cùng lúc — mời bạn nói trước nhé, [Tên].",
+      "avoid": "You talk first.",
+      "favorite": false
+    },
+    {
+      "id": "pb-m14",
+      "categoryId": "meeting-survival",
+      "situation": "Nhờ phóng to màn hình đang chia sẻ vì chữ quá nhỏ",
+      "english": "The text is a bit small on my end. Could you zoom in a little on [the code / that table]?",
+      "vietnamese": "Chữ bên màn hình mình hơi nhỏ một chút. Bạn có thể phóng to phần [code / bảng đó] lên một chút được không?",
+      "avoid": "Too small, zoom it.",
+      "favorite": true
+    },
+    {
+      "id": "pb-m15",
+      "categoryId": "meeting-survival",
+      "situation": "Tóm tắt lại những gì vừa nghe để đảm bảo không bỏ sót",
+      "english": "Let me quickly recap what I heard so we're on the same page: [point 1] and [point 2]. Did I miss anything?",
+      "vietnamese": "Để mình tóm tắt nhanh những gì vừa nghe để hai bên khớp nhau nhé: [ý 1] và [ý 2]. Mình có bỏ sót gì không?",
+      "avoid": "So we do [point 1] and [point 2], ok?",
+      "favorite": true
+    },
+    {
+      "id": "pb-m16",
+      "categoryId": "meeting-survival",
+      "situation": "Hỏi nghĩa từ viết tắt hoặc nhờ đánh vần tên công cụ/dịch vụ",
+      "english": "Sorry, I'm not familiar with that acronym. Could you spell [term] out or explain what it stands for?",
+      "vietnamese": "Xin lỗi, mình chưa quen với từ viết tắt đó lắm. Bạn có thể đánh vần [từ đó] hoặc giải thích nó viết tắt của gì không?",
+      "avoid": "What does that mean? Spell it.",
+      "favorite": false
+    },
+    {
+      "id": "pb-m17",
+      "categoryId": "meeting-survival",
+      "situation": "Nhờ gửi đường link hoặc mã ticket vào khung chat cuộc họp",
+      "english": "Could you drop the link to [that ticket / doc] in the meeting chat so I can follow along?",
+      "vietnamese": "Bạn có thể thả link [ticket / tài liệu đó] vào khung chat cuộc họp để mình tiện theo dõi cùng không?",
+      "avoid": "Send link in chat.",
+      "favorite": true
+    },
+    {
+      "id": "pb-m18",
+      "categoryId": "meeting-survival",
+      "situation": "Đồng tình lịch sự và bổ sung thêm ý kiến",
+      "english": "I completely agree with [Name] on that. To build on that point, we could also [add caching].",
+      "vietnamese": "Mình hoàn toàn đồng ý với [Tên] ở điểm đó. Để bổ sung thêm, tụi mình cũng có thể [thêm cơ chế cache].",
+      "avoid": "Yes, right. Also do [caching].",
+      "favorite": false
+    },
+    {
+      "id": "pb-m19",
+      "categoryId": "meeting-survival",
+      "situation": "Phản biện nhẹ nhàng, đưa ra góc nhìn khác mà không gây căng thẳng",
+      "english": "I see where you're coming from, though I'm a bit concerned about [performance]. What if we tried [alternative] instead?",
+      "vietnamese": "Mình hiểu góc nhìn của bạn, tuy nhiên mình hơi lo về mặt [hiệu năng]. Hay tụi mình thử [phương án thay thế] xem sao?",
+      "avoid": "I disagree, that's bad for performance.",
+      "favorite": true
+    },
+    {
+      "id": "pb-m20",
+      "categoryId": "meeting-survival",
+      "situation": "Hỏi xem mọi người có câu hỏi nào sau khi mình trình bày xong",
+      "english": "That covers the main changes from my side. Does anyone have any questions or feedback before we move on?",
+      "vietnamese": "Đó là các thay đổi chính từ phía mình. Mọi người có câu hỏi hay góp ý nào trước khi mình chuyển sang phần tiếp theo không?",
+      "avoid": "Finish. Any question?",
+      "favorite": false
+    },
+    {
+      "id": "pb-m21",
+      "categoryId": "meeting-survival",
+      "situation": "Chốt lại các bước tiếp theo và người phụ trách trước khi kết thúc",
+      "english": "Before we wrap up, let's quickly confirm the action items — I'll handle [Task A] and [Name] will follow up on [Task B], right?",
+      "vietnamese": "Trước khi kết thúc, mình chốt nhanh đầu việc nhé — mình sẽ xử lý [Task A] còn [Tên] sẽ theo dõi [Task B], đúng không?",
+      "avoid": "Who does what next?",
+      "favorite": true
+    },
+    {
+      "id": "pb-m22",
+      "categoryId": "meeting-survival",
+      "situation": "Báo màn hình chia sẻ bị đơ hoặc âm thanh bị trễ",
+      "english": "Heads-up, your screen seems to be frozen on [the login page] and the audio is lagging slightly behind.",
+      "vietnamese": "Báo nhanh một chút, màn hình bên bạn có vẻ đang bị đứng ở [trang đăng nhập] và tiếng hơi bị trễ nhẹ.",
+      "avoid": "Your screen freeze and lag.",
+      "favorite": false
+    },
+    {
+      "id": "pb-m23",
+      "categoryId": "meeting-survival",
+      "situation": "Xin phép tắt camera để tiết kiệm băng thông khi mạng yếu",
+      "english": "My internet connection is a bit unstable right now, so I'm going to turn off my camera to keep the audio clear.",
+      "vietnamese": "Mạng bên mình lúc này hơi chập chờn nên mình xin phép tắt camera để giữ âm thanh được rõ nhé.",
+      "avoid": "Bad wifi, I close camera.",
+      "favorite": false
+    },
+    {
+      "id": "pb-m24",
+      "categoryId": "meeting-survival",
+      "situation": "Quay lại cuộc họp sau khi bị rớt mạng đột ngột",
+      "english": "Sorry about that, my connection dropped for a moment. I'm back now — could you briefly catch me up on what I missed?",
+      "vietnamese": "Xin lỗi mọi người, mạng mình vừa bị rớt một lát. Mình vào lại rồi — có thể tóm tắt ngắn phần mình vừa lỡ được không?",
+      "avoid": "Internet died. What did you say?",
+      "favorite": false
+    },
+    {
+      "id": "pb-m25",
+      "categoryId": "meeting-survival",
+      "situation": "Chào kết thúc cuộc họp một cách chuyên nghiệp, thân thiện",
+      "english": "Thanks everyone for your time today! I'll share the notes in Slack shortly. Have a great rest of your day!",
+      "vietnamese": "Cảm ơn mọi người đã dành thời gian hôm nay! Mình sẽ gửi biên bản ngắn lên Slack ngay. Chúc mọi người phần còn lại của ngày làm việc hiệu quả!",
+      "avoid": "Ok bye everyone.",
+      "favorite": false
+    },
+    {
+      "id": "pb-s1",
+      "categoryId": "standup-status",
+      "situation": "Mở đầu báo cáo Daily Standup chuẩn, gọn",
+      "english": "Good morning everyone. Yesterday I finished [feature/ticket], and today I'm working on [next task]. No blockers so far.",
+      "vietnamese": "Chào buổi sáng mọi người. Hôm qua mình đã làm xong [tính năng/ticket], hôm nay mình đang làm [task tiếp theo]. Hiện chưa gặp trở ngại nào.",
+      "avoid": "Yesterday I code login. Today I code order. Nothing block.",
+      "favorite": true
+    },
+    {
+      "id": "pb-s2",
+      "categoryId": "standup-status",
+      "situation": "Báo đang gặp blocker cần hỗ trợ",
+      "english": "I'm currently blocked by [AWS IAM permission / API spec]. Could [Name] help me check this after standup?",
+      "vietnamese": "Hiện mình đang bị vướng ở [quyền AWS IAM / tài liệu API]. [Tên] có thể giúp mình xem qua sau standup được không?",
+      "avoid": "I stuck because no permission. Help me.",
+      "favorite": true
+    },
+    {
+      "id": "pb-s3",
+      "categoryId": "standup-status",
+      "situation": "Báo đang làm dở nhưng vẫn đúng tiến độ",
+      "english": "I've made good progress on [task]. It's about 70% done and still on track for [Friday].",
+      "vietnamese": "Mình đã đạt tiến độ tốt ở [task]. Xong khoảng 70% và vẫn đúng kế hoạch cho [thứ Sáu].",
+      "avoid": "Not finish yet, maybe Friday ok.",
+      "favorite": false
+    },
+    {
+      "id": "pb-s4",
+      "categoryId": "standup-status",
+      "situation": "Báo đã mở PR và đang chờ review",
+      "english": "I wrapped up the implementation and opened a pull request. It's ready for review whenever someone has time.",
+      "vietnamese": "Mình đã code xong và mở pull request rồi. Sẵn sàng để mọi người review khi rảnh nhé.",
+      "avoid": "I finished, please check my PR.",
+      "favorite": false
+    },
+    {
+      "id": "pb-s5",
+      "categoryId": "standup-status",
+      "situation": "Báo có nguy cơ trễ vì phát sinh lỗi ngoài dự kiến",
+      "english": "Quick heads-up: I ran into an unexpected database issue, so this ticket might slip by half a day.",
+      "vietnamese": "Báo trước nhanh: mình gặp lỗi database ngoài dự kiến nên ticket này có thể bị lùi lại khoảng nửa ngày.",
+      "avoid": "I cannot finish today, have bug.",
+      "favorite": true
+    },
+    {
+      "id": "pb-s6",
+      "categoryId": "standup-status",
+      "situation": "Nhường lượt nói cho người tiếp theo trong Standup",
+      "english": "That's all from my side. Over to you, [Name].",
+      "vietnamese": "Phần của mình chỉ có vậy thôi. Mời bạn tiếp theo nhé, [Tên].",
+      "avoid": "Done. Next person.",
+      "favorite": false
+    },
+    {
+      "id": "pb-s7",
+      "categoryId": "standup-status",
+      "situation": "Chủ động nhận thêm task khi đã làm xong việc",
+      "english": "I just finished my current tasks. Is there any high-priority ticket in the backlog I can pick up?",
+      "vietnamese": "Mình vừa làm xong các task hiện tại. Có ticket ưu tiên cao nào trong backlog mình có thể nhận làm không?",
+      "avoid": "I am free now, give me task.",
+      "favorite": false
+    },
+    {
+      "id": "pb-s8",
+      "categoryId": "standup-status",
+      "situation": "Xin ghép đôi debug chung 15 phút",
+      "english": "I've been debugging this for an hour. Would anyone mind pairing with me for 15 minutes after standup?",
+      "vietnamese": "Mình debug lỗi này cả tiếng rồi. Có ai tiện ngồi xem chung với mình 15 phút sau standup không?",
+      "avoid": "Can you fix this with me?",
+      "favorite": false
+    },
+    {
+      "id": "pb-s9",
+      "categoryId": "standup-status",
+      "situation": "Báo đang chờ phản hồi hoặc phần phụ thuộc từ QA / Frontend / Backend",
+      "english": "My part for [JIRA-123] is done; I'm currently waiting on [QA verification / the frontend integration] before moving it forward.",
+      "vietnamese": "Phần việc của mình cho [JIRA-123] đã xong; hiện mình đang chờ [QA kiểm thử / phía frontend tích hợp] trước khi đẩy sang bước tiếp theo.",
+      "avoid": "I wait for QA now.",
+      "favorite": true
+    },
+    {
+      "id": "pb-s10",
+      "categoryId": "standup-status",
+      "situation": "Báo đang chạy test kỹ ở máy local trước khi mở PR",
+      "english": "I've finished coding [the export endpoint] and I'm testing the edge cases locally before raising a PR this afternoon.",
+      "vietnamese": "Mình đã code xong [API xuất dữ liệu] và đang test các trường hợp biên ở máy local trước khi mở PR chiều nay.",
+      "avoid": "I am testing on my PC.",
+      "favorite": false
+    },
+    {
+      "id": "pb-s11",
+      "categoryId": "standup-status",
+      "situation": "Báo đã deploy bản mới lên môi trường Dev để cả team thử",
+      "english": "I deployed the latest changes for [payment sync] to the dev environment, so the frontend team can start integrating against it today.",
+      "vietnamese": "Mình đã deploy các thay đổi mới nhất của [đồng bộ thanh toán] lên môi trường dev rồi, team frontend có thể bắt đầu tích hợp ngay hôm nay nhé.",
+      "avoid": "I put code on dev already.",
+      "favorite": true
+    },
+    {
+      "id": "pb-s12",
+      "categoryId": "standup-status",
+      "situation": "Báo đang viết unit test để tăng độ phủ (test coverage)",
+      "english": "The core logic is complete — today I'm focused on writing unit tests to cover the new validation rules.",
+      "vietnamese": "Phần logic chính đã xong — hôm nay mình tập trung viết unit test để phủ hết các luật kiểm tra dữ liệu mới.",
+      "avoid": "Today I write unit test.",
+      "favorite": false
+    },
+    {
+      "id": "pb-s13",
+      "categoryId": "standup-status",
+      "situation": "Báo đang điều tra và tối ưu truy vấn SQL chạy chậm",
+      "english": "Today I'm investigating a slow SQL query on [the reporting dashboard] and testing a new composite index to speed it up.",
+      "vietnamese": "Hôm nay mình đang kiểm tra câu truy vấn SQL chạy chậm trên [trang báo cáo] và thử thêm composite index để tăng tốc.",
+      "avoid": "I fix slow database query.",
+      "favorite": true
+    },
+    {
+      "id": "pb-s14",
+      "categoryId": "standup-status",
+      "situation": "Báo tạm gác task cũ để chuyển sang task ưu tiên cao hơn",
+      "english": "Quick update: I paused [Task A] per [PM's] request and shifted my focus to the high-priority [hotfix / Task B] today.",
+      "vietnamese": "Cập nhật nhanh: mình tạm dừng [Task A] theo yêu cầu của [PM] và chuyển sang ưu tiên xử lý [bản hotfix / Task B] trong hôm nay.",
+      "avoid": "I stop Task A and do Task B.",
+      "favorite": false
+    },
+    {
+      "id": "pb-s15",
+      "categoryId": "standup-status",
+      "situation": "Báo hôm nay tiếp tục hoàn thiện ticket đang làm dở từ hôm qua",
+      "english": "Same ticket as yesterday — I'm continuing work on [JIRA-456] and aim to have a PR up by end of day.",
+      "vietnamese": "Vẫn ticket hôm qua nhé — mình đang làm tiếp [JIRA-456] và đặt mục tiêu mở PR trước cuối ngày.",
+      "avoid": "Same as yesterday, still coding.",
+      "favorite": true
+    },
+    {
+      "id": "pb-s16",
+      "categoryId": "standup-status",
+      "situation": "Báo đang xử lý xong các góp ý Code Review trên PR",
+      "english": "I'm addressing the code review feedback on my [auth refactor] PR and will push the updates shortly so we can merge it today.",
+      "vietnamese": "Mình đang sửa theo các góp ý code review cho PR [refactor phần xác thực] và sẽ đẩy lên sớm để hôm nay merge được.",
+      "avoid": "I fix PR comment today.",
+      "favorite": false
+    },
+    {
+      "id": "pb-s17",
+      "categoryId": "standup-status",
+      "situation": "Báo đã dành thời gian hỗ trợ onboard hoặc gỡ blocker cho đồng nghiệp",
+      "english": "Yesterday I spent some time helping [Name] set up the local environment and unblock [their API test], then resumed my own ticket.",
+      "vietnamese": "Hôm qua mình dành một chút thời gian hỗ trợ [Tên] cài đặt môi trường local và gỡ vướng cho [bài test API], sau đó quay lại làm ticket của mình.",
+      "avoid": "Yesterday I helped [Name] fix his laptop.",
+      "favorite": false
+    },
+    {
+      "id": "pb-s18",
+      "categoryId": "standup-status",
+      "situation": "Báo tính năng gần hoàn chỉnh và sẵn sàng cho buổi demo",
+      "english": "[Feature X] is nearly wrapped up — just polishing a few minor details, and it will be ready for [Thursday's] sprint demo.",
+      "vietnamese": "[Tính năng X] gần như đã hoàn tất — chỉ chỉnh lại vài chi tiết nhỏ nữa là sẵn sàng cho buổi demo sprint [thứ Năm].",
+      "avoid": "Almost done, can demo Thursday.",
+      "favorite": false
+    },
+    {
+      "id": "pb-s19",
+      "categoryId": "standup-status",
+      "situation": "Báo đang chia thời gian xử lý song song hai ticket",
+      "english": "Today I'm splitting my time between fixing [Bug #89] this morning and kicking off [Story #102] in the afternoon.",
+      "vietnamese": "Hôm nay mình sẽ chia thời gian: sáng xử lý xong [Bug #89], chiều bắt đầu triển khai [Story #102].",
+      "avoid": "I do two tickets today.",
+      "favorite": false
+    },
+    {
+      "id": "pb-s20",
+      "categoryId": "standup-status",
+      "situation": "Báo đang chờ khách hàng hoặc PM duyệt yêu cầu trước khi code tiếp",
+      "english": "I shared the proposed API changes with the client yesterday and I'm waiting for their sign-off before proceeding with the implementation.",
+      "vietnamese": "Hôm qua mình đã gửi đề xuất thay đổi API cho khách hàng và đang chờ họ duyệt trước khi tiến hành code tiếp.",
+      "avoid": "Waiting client say ok.",
+      "favorite": false
+    },
+    {
+      "id": "pb-s21",
+      "categoryId": "standup-status",
+      "situation": "Báo đang theo dõi chỉ số CloudWatch sau khi triển khai bản mới",
+      "english": "I'm monitoring our CloudWatch metrics and error logs after yesterday's deployment — everything looks healthy so far.",
+      "vietnamese": "Mình đang theo dõi các chỉ số CloudWatch và log lỗi sau đợt deploy hôm qua — tới giờ mọi thứ đều rất ổn định.",
+      "avoid": "I check CloudWatch, no error.",
+      "favorite": false
+    },
+    {
+      "id": "pb-s22",
+      "categoryId": "standup-status",
+      "situation": "Báo đang cập nhật tài liệu Swagger / API docs cho team",
+      "english": "I'm updating the Swagger documentation and Postman collection for our new endpoints so the team has the latest reference.",
+      "vietnamese": "Mình đang cập nhật tài liệu Swagger và bộ Postman cho các endpoint mới để cả team có bản tham chiếu mới nhất.",
+      "avoid": "I update Swagger doc today.",
+      "favorite": false
+    },
+    {
+      "id": "pb-s23",
+      "categoryId": "standup-status",
+      "situation": "Báo QA đã kiểm thử đạt, sẵn sàng đóng ticket",
+      "english": "QA confirmed that [JIRA-789] passes all test cases on staging, so I'm ready to close the ticket.",
+      "vietnamese": "QA đã xác nhận [JIRA-789] vượt qua toàn bộ test case trên staging, nên mình sẵn sàng đóng ticket này.",
+      "avoid": "QA ok, I close ticket.",
+      "favorite": true
+    },
+    {
+      "id": "pb-s24",
+      "categoryId": "standup-status",
+      "situation": "Báo cập nhật tiến độ một phần về việc cấu hình hạ tầng AWS",
+      "english": "I've completed the [SQS queue and IAM role] setup on dev; next, I'll replicate the Terraform config for staging.",
+      "vietnamese": "Mình đã cấu hình xong [SQS queue và IAM role] trên môi trường dev; bước tiếp theo mình sẽ nhân bản cấu hình Terraform sang staging.",
+      "avoid": "Done AWS on dev, next staging.",
+      "favorite": false
+    },
+    {
+      "id": "pb-s25",
+      "categoryId": "standup-status",
+      "situation": "Báo đang hoàn tất các đầu việc cuối sprint để bàn giao gọn",
+      "english": "I'm wrapping up my remaining sprint tickets and cleaning up any leftover tech debt before the sprint closes [tomorrow].",
+      "vietnamese": "Mình đang hoàn thiện nốt các ticket còn lại trong sprint và dọn dẹp vài điểm tech debt nhỏ trước khi chốt sprint vào [ngày mai].",
+      "avoid": "I finish last sprint tasks.",
+      "favorite": false
+    },
+    {
+      "id": "pb-t1",
+      "categoryId": "task-clarify",
+      "situation": "Hỏi làm rõ yêu cầu còn mơ hồ trên ticket Jira",
+      "english": "Hi [Name], could you clarify the expected behavior when [user submits an empty form]?",
+      "vietnamese": "Chào [Tên], bạn có thể làm rõ hành vi mong đợi khi [người dùng gửi form trống] không?",
+      "avoid": "What happen if empty?",
+      "favorite": true
+    },
+    {
+      "id": "pb-t2",
+      "categoryId": "task-clarify",
+      "situation": "Chốt lại phạm vi task để tránh làm thừa (scope creep)",
+      "english": "Just to confirm the scope: [feature B] will be handled in a separate ticket, right?",
+      "vietnamese": "Xác nhận lại phạm vi một chút: [tính năng B] sẽ tách sang một ticket riêng đúng không?",
+      "avoid": "I don't do [feature B] now ok?",
+      "favorite": false
+    },
+    {
+      "id": "pb-t3",
+      "categoryId": "task-clarify",
+      "situation": "Đưa ra ước lượng thời gian làm task một cách chuyên nghiệp",
+      "english": "Based on the current requirements, I estimate this will take about [2 days], including unit tests.",
+      "vietnamese": "Dựa trên yêu cầu hiện tại, mình ước lượng task này sẽ mất khoảng [2 ngày], đã bao gồm cả unit test.",
+      "avoid": "Need 2 days.",
+      "favorite": true
+    },
+    {
+      "id": "pb-t4",
+      "categoryId": "task-clarify",
+      "situation": "Hỏi thứ tự ưu tiên khi được giao nhiều việc cùng lúc",
+      "english": "Since I'm currently working on [Task A], which one should I prioritize first — [Task A] or [Task B]?",
+      "vietnamese": "Vì hiện mình đang làm [Task A], mình nên ưu tiên việc nào trước — [Task A] hay [Task B]?",
+      "avoid": "Too many tasks, which one first?",
+      "favorite": true
+    },
+    {
+      "id": "pb-t5",
+      "categoryId": "task-clarify",
+      "situation": "Hỏi về trường hợp ngoại lệ (edge case)",
+      "english": "How should the API respond in the edge case where [the record no longer exists]?",
+      "vietnamese": "API nên phản hồi thế nào trong trường hợp ngoại lệ khi [bản ghi không còn tồn tại]?",
+      "avoid": "What return if no data?",
+      "favorite": false
+    },
+    {
+      "id": "pb-t6",
+      "categoryId": "task-clarify",
+      "situation": "Đề xuất chia nhỏ task lớn cho dễ ước lượng & review",
+      "english": "This story looks quite large. Can we break it down into two smaller sub-tasks — backend API and database migration?",
+      "vietnamese": "Story này có vẻ khá lớn. Mình chia nhỏ thành hai sub-task — backend API và database migration — được không?",
+      "avoid": "This task is too big, split it.",
+      "favorite": false
+    },
+    {
+      "id": "pb-t7",
+      "categoryId": "task-clarify",
+      "situation": "Xin dữ liệu mẫu / JSON mẫu để code cho khớp frontend",
+      "english": "Could you share a sample JSON payload so backend and frontend stay aligned?",
+      "vietnamese": "Bạn có thể gửi một mẫu payload JSON để backend và frontend khớp nhau không?",
+      "avoid": "Send me JSON example.",
+      "favorite": false
+    },
+    {
+      "id": "pb-t8",
+      "categoryId": "task-clarify",
+      "situation": "Xác nhận nhận việc và bắt đầu triển khai",
+      "english": "Got it, everything is crystal clear now. I'll move the ticket to In Progress and keep you posted.",
+      "vietnamese": "Đã rõ hoàn toàn rồi nhé. Mình sẽ chuyển ticket sang In Progress và cập nhật cho bạn.",
+      "avoid": "Ok I do now.",
+      "favorite": false
+    },
+    {
+      "id": "pb-t9",
+      "categoryId": "task-clarify",
+      "situation": "Hỏi xin link thiết kế Figma / mockup giao diện cho ticket",
+      "english": "Hi [Name], is there a Figma link or UI mockup for [this screen] so I can double-check the fields we need to return?",
+      "vietnamese": "Chào [Tên], có link Figma hay mockup giao diện cho [màn hình này] không để mình kiểm tra lại các trường cần trả về?",
+      "avoid": "Where is Figma link?",
+      "favorite": false
+    },
+    {
+      "id": "pb-t10",
+      "categoryId": "task-clarify",
+      "situation": "Hỏi rõ phân quyền và vai trò người dùng (roles & permissions)",
+      "english": "Could you confirm which user roles should have access to [this endpoint] — only Admins, or Managers as well?",
+      "vietnamese": "Bạn có thể xác nhận những vai trò người dùng nào được truy cập [endpoint này] không — chỉ Admin thôi, hay cả Manager nữa?",
+      "avoid": "Who can use this API?",
+      "favorite": true
+    },
+    {
+      "id": "pb-t11",
+      "categoryId": "task-clarify",
+      "situation": "Hỏi nội dung thông báo lỗi chuẩn để hiển thị cho người dùng",
+      "english": "Do we have exact copy for the error message when [the promo code is expired], or should I use a standard validation message?",
+      "vietnamese": "Mình có câu chữ thông báo lỗi chính xác khi [mã khuyến mãi hết hạn] không, hay mình dùng thông báo validate chuẩn?",
+      "avoid": "What error text I should show?",
+      "favorite": false
+    },
+    {
+      "id": "pb-t12",
+      "categoryId": "task-clarify",
+      "situation": "Xác nhận quy tắc sắp xếp (sorting) và phân trang (pagination)",
+      "english": "Just checking on list behavior: what should the default sort order and page size be for [the orders list]?",
+      "vietnamese": "Cho mình hỏi thêm về danh sách: thứ tự sắp xếp mặc định và kích thước trang cho [danh sách đơn hàng] nên là gì nhỉ?",
+      "avoid": "How to sort and paginate?",
+      "favorite": false
+    },
+    {
+      "id": "pb-t13",
+      "categoryId": "task-clarify",
+      "situation": "Hỏi về yêu cầu tương thích ngược (backward compatibility) cho API/mobile",
+      "english": "Do we need to keep backward compatibility with [older mobile app versions], or can we safely replace the old field?",
+      "vietnamese": "Mình có cần giữ tương thích ngược với [các phiên bản app mobile cũ] không, hay có thể thay thế hẳn trường cũ?",
+      "avoid": "Can I delete the old field?",
+      "favorite": true
+    },
+    {
+      "id": "pb-t14",
+      "categoryId": "task-clarify",
+      "situation": "Báo ticket còn thiếu tiêu chí nghiệm thu (Acceptance Criteria)",
+      "english": "I noticed the acceptance criteria section is still empty on [JIRA-123]. Could we fill those in before I start development?",
+      "vietnamese": "Mình thấy phần tiêu chí nghiệm thu trên [JIRA-123] vẫn còn trống. Mình bổ sung phần đó trước khi bắt đầu code được không?",
+      "avoid": "Ticket has no AC, cannot code.",
+      "favorite": true
+    },
+    {
+      "id": "pb-t15",
+      "categoryId": "task-clarify",
+      "situation": "Hỏi về quy mô dữ liệu và mục tiêu hiệu năng để thiết kế DB/cache",
+      "english": "Roughly how many records or requests per second do we expect for [this report]? That will help me design the query and indexing properly.",
+      "vietnamese": "Mình dự kiến khoảng bao nhiêu bản ghi hoặc request mỗi giây cho [báo cáo này] nhỉ? Biết trước sẽ giúp mình thiết kế query và index cho chuẩn.",
+      "avoid": "How big is the data?",
+      "favorite": false
+    },
+    {
+      "id": "pb-t16",
+      "categoryId": "task-clarify",
+      "situation": "Đề xuất làm bản MVP đơn giản trước để kịp tiến độ release",
+      "english": "To hit our target release, would you be open to shipping a simpler MVP with [basic filters] first and adding [advanced export] in Phase 2?",
+      "vietnamese": "Để kịp lịch release mục tiêu, bạn có đồng ý ra trước bản MVP đơn giản gồm [bộ lọc cơ bản] rồi thêm [xuất file nâng cao] ở giai đoạn 2 không?",
+      "avoid": "Too complex, let's cut feature.",
+      "favorite": false
+    },
+    {
+      "id": "pb-t17",
+      "categoryId": "task-clarify",
+      "situation": "Xác nhận deadline hoặc phiên bản release mục tiêu của ticket",
+      "english": "Just to plan my workload properly, is this ticket targeted for [Sprint 24 / next Tuesday's release]?",
+      "vietnamese": "Để mình sắp xếp khối lượng công việc cho hợp lý, ticket này nhắm tới [Sprint 24 / đợt release thứ Ba tới] đúng không?",
+      "avoid": "When is the deadline?",
+      "favorite": false
+    },
+    {
+      "id": "pb-t18",
+      "categoryId": "task-clarify",
+      "situation": "Hỏi xem ai là người phụ trách / stakeholder chốt yêu cầu nghiệp vụ",
+      "english": "Who is the main stakeholder or product owner for [this billing change] in case I have business logic questions?",
+      "vietnamese": "Ai là stakeholder hoặc product owner chính cho [thay đổi thanh toán này] để mình hỏi nếu có thắc mắc về nghiệp vụ nhỉ?",
+      "avoid": "Who own this feature?",
+      "favorite": false
+    },
+    {
+      "id": "pb-t19",
+      "categoryId": "task-clarify",
+      "situation": "Làm rõ múi giờ (timezone) và định dạng ngày giờ lưu trữ/hiển thị",
+      "english": "Should we store and return timestamps in UTC ISO-8601 format, or convert them to [the user's local timezone] on the backend?",
+      "vietnamese": "Mình nên lưu và trả về mốc thời gian theo chuẩn UTC ISO-8601, hay chuyển sang [múi giờ địa phương của người dùng] ngay ở backend?",
+      "avoid": "Which timezone do we use?",
+      "favorite": false
+    },
+    {
+      "id": "pb-t20",
+      "categoryId": "task-clarify",
+      "situation": "Hỏi rõ giới hạn kiểm tra dữ liệu đầu vào (validation limits)",
+      "english": "Could you confirm the validation limits for [the attachment upload] — such as max file size, allowed formats, and character length?",
+      "vietnamese": "Bạn xác nhận giúp các giới hạn validate cho [tải tệp đính kèm] nhé — như dung lượng tối đa, định dạng cho phép và độ dài ký tự?",
+      "avoid": "What is max size and limit?",
+      "favorite": false
+    },
+    {
+      "id": "pb-t21",
+      "categoryId": "task-clarify",
+      "situation": "Kiểm tra sự phụ thuộc vào API hoặc công việc của team khác",
+      "english": "It looks like this story depends on [the Payments team's new webhook]. Has their work been scheduled yet, or should we mock it for now?",
+      "vietnamese": "Có vẻ story này phụ thuộc vào [webhook mới của team Payments]. Bên đó đã lên lịch làm chưa, hay hiện tại tụi mình cứ mock trước?",
+      "avoid": "Other team not done yet, what do I do?",
+      "favorite": false
+    },
+    {
+      "id": "pb-t22",
+      "categoryId": "task-clarify",
+      "situation": "Hỏi xem thao tác thay đổi dữ liệu có cần ghi audit log không",
+      "english": "Do we need audit logging for [price updates] to track who made the change and what the previous value was?",
+      "vietnamese": "Mình có cần ghi audit log cho [thao tác cập nhật giá] để theo dõi ai đã sửa và giá trị trước đó là gì không?",
+      "avoid": "Need to save history log?",
+      "favorite": false
+    },
+    {
+      "id": "pb-t23",
+      "categoryId": "task-clarify",
+      "situation": "Xác nhận xem tính năng mới có cần bọc trong feature flag không",
+      "english": "Should we put [the new recommendation engine] behind a feature flag so we can roll it out gradually on production?",
+      "vietnamese": "Mình có nên bọc [công cụ gợi ý mới] sau một feature flag để bật dần từng bước trên production không?",
+      "avoid": "Do we use feature flag?",
+      "favorite": false
+    },
+    {
+      "id": "pb-t24",
+      "categoryId": "task-clarify",
+      "situation": "Xin dữ liệu test hoặc tài khoản mẫu trên môi trường Staging",
+      "english": "Could you share a couple of sample [customer IDs] or test accounts on staging so I can verify the integration end to end?",
+      "vietnamese": "Bạn có thể gửi giúp vài [mã khách hàng] mẫu hoặc tài khoản test trên staging để mình kiểm tra tích hợp trọn luồng không?",
+      "avoid": "Give me test data.",
+      "favorite": false
+    },
+    {
+      "id": "pb-t25",
+      "categoryId": "task-clarify",
+      "situation": "Tóm tắt lại các yêu cầu vừa chốt trong comment Jira để tránh hiểu lầm",
+      "english": "Thanks for the quick sync! I've summarized the agreed requirements in a Jira comment — please let me know if I missed anything.",
+      "vietnamese": "Cảm ơn bạn đã trao đổi nhanh! Mình đã tóm tắt lại các yêu cầu vừa thống nhất trong comment Jira — có thiếu sót gì báo mình biết nhé.",
+      "avoid": "I wrote notes in Jira, check it.",
+      "favorite": true
+    },
+    {
+      "id": "pb-b1",
+      "categoryId": "bug-incident",
+      "situation": "Hỏi QA các bước để tái hiện lỗi",
+      "english": "I tried testing this locally, but I couldn't reproduce the bug. Could you share the exact steps and test account?",
+      "vietnamese": "Mình đã thử test ở máy nhưng chưa tái hiện được lỗi. Bạn gửi giúp các bước cụ thể và tài khoản test được không?",
+      "avoid": "It works on my machine.",
+      "favorite": true
+    },
+    {
+      "id": "pb-b2",
+      "categoryId": "bug-incident",
+      "situation": "Báo đã tìm ra nguyên nhân gốc (root cause)",
+      "english": "Good news — I found the root cause. A null value in [field X] caused an unhandled exception in our .NET middleware.",
+      "vietnamese": "Tin vui — mình đã tìm ra nguyên nhân gốc. Một giá trị null ở [trường X] gây ra lỗi chưa được bắt trong middleware .NET.",
+      "avoid": "Found bug, it is null error.",
+      "favorite": true
+    },
+    {
+      "id": "pb-b3",
+      "categoryId": "bug-incident",
+      "situation": "Báo đang điều tra lỗi trên Production / CloudWatch",
+      "english": "I'm looking into the 500 errors in CloudWatch Logs right now. I'll share an update in 15 minutes.",
+      "vietnamese": "Mình đang kiểm tra lỗi 500 trên CloudWatch Logs ngay lúc này. Mình sẽ cập nhật lại sau 15 phút nhé.",
+      "avoid": "I am checking the error.",
+      "favorite": false
+    },
+    {
+      "id": "pb-b4",
+      "categoryId": "bug-incident",
+      "situation": "Đề xuất giải pháp tạm (workaround) trong lúc làm bản sửa triệt để",
+      "english": "As a temporary workaround, we can [restart the worker / increase the timeout] while I prepare a proper fix.",
+      "vietnamese": "Tạm thời mình có thể [khởi động lại worker / tăng timeout] trong lúc mình làm bản sửa triệt để.",
+      "avoid": "Just restart first, fix later.",
+      "favorite": false
+    },
+    {
+      "id": "pb-b5",
+      "categoryId": "bug-incident",
+      "situation": "Báo đã đẩy bản sửa lỗi lên Staging để QA test lại",
+      "english": "The fix has been deployed to staging. Could QA please verify if the issue is resolved?",
+      "vietnamese": "Bản sửa lỗi đã được deploy lên staging rồi. Nhờ QA kiểm tra lại xem lỗi đã hết chưa nhé?",
+      "avoid": "Fixed on staging, test it.",
+      "favorite": true
+    },
+    {
+      "id": "pb-b6",
+      "categoryId": "bug-incident",
+      "situation": "Thông báo cần đẩy Hotfix khẩn lên Production",
+      "english": "This bug impacts checkout on production, so I've created a hotfix branch from main and need an urgent review.",
+      "vietnamese": "Lỗi này ảnh hưởng trực tiếp thanh toán trên production nên mình đã tạo nhánh hotfix từ main và cần review gấp.",
+      "avoid": "Need urgent merge for bug.",
+      "favorite": false
+    },
+    {
+      "id": "pb-b7",
+      "categoryId": "bug-incident",
+      "situation": "Giải thích lỗi chập chờn do mạng/concurrency",
+      "english": "It looks like an intermittent concurrency issue under high load. I'll add extra logging to pinpoint it.",
+      "vietnamese": "Có vẻ đây là lỗi xử lý đồng thời chập chờn khi tải cao. Mình sẽ thêm log chi tiết để khoanh vùng chính xác.",
+      "avoid": "Sometimes error, sometimes ok.",
+      "favorite": false
+    },
+    {
+      "id": "pb-b8",
+      "categoryId": "bug-incident",
+      "situation": "Đề xuất Rollback để bảo vệ hệ thống Production",
+      "english": "Error rates are spiking after the release. Let's roll back to the previous stable version first, then investigate safely.",
+      "vietnamese": "Tỷ lệ lỗi đang tăng mạnh sau bản release. Mình rollback về bản ổn định trước rồi điều tra an toàn nhé.",
+      "avoid": "Release broken, go back old version.",
+      "favorite": false
+    },
+    {
+      "id": "pb-b9",
+      "categoryId": "bug-incident",
+      "situation": "Hỏi xin Correlation ID hoặc mốc thời gian xảy ra lỗi để tra log",
+      "english": "Could you share the correlation ID or the approximate UTC timestamp of the failed request so I can trace it in CloudWatch?",
+      "vietnamese": "Bạn có thể gửi correlation ID hoặc mốc thời gian UTC gần đúng của request bị lỗi để mình tra trên CloudWatch không?",
+      "avoid": "Send me request ID and time.",
+      "favorite": true
+    },
+    {
+      "id": "pb-b10",
+      "categoryId": "bug-incident",
+      "situation": "Xác nhận lỗi chỉ xảy ra trên Production mà không xuất hiện trên Staging",
+      "english": "I verified this only happens on production and not on staging, so I'm comparing our environment variables and RDS data next.",
+      "vietnamese": "Mình đã kiểm tra lỗi này chỉ xảy ra trên production chứ không bị trên staging, nên bước tiếp theo mình sẽ so sánh biến môi trường và dữ liệu RDS.",
+      "avoid": "Only prod have bug, staging ok.",
+      "favorite": false
+    },
+    {
+      "id": "pb-b11",
+      "categoryId": "bug-incident",
+      "situation": "Giải thích lỗi timeout do truy vấn EF Core / SQL thiếu index",
+      "english": "The 504 errors are coming from an EF Core SQL command timeout on [the Invoices table]. Adding a composite index and AsNoTracking() should resolve it.",
+      "vietnamese": "Các lỗi 504 xuất phát từ việc câu lệnh SQL trong EF Core bị timeout ở [bảng Invoices]. Thêm composite index và AsNoTracking() sẽ xử lý dứt điểm.",
+      "avoid": "SQL query too slow and timeout.",
+      "favorite": true
+    },
+    {
+      "id": "pb-b12",
+      "categoryId": "bug-incident",
+      "situation": "Giải thích lỗi hiển thị dữ liệu cũ do cache Redis chưa được xóa",
+      "english": "It looks like a stale Redis cache issue — the record updated in SQL, but the cache key wasn't invalidated on [the Update endpoint].",
+      "vietnamese": "Có vẻ là lỗi dữ liệu cũ trên Redis cache — bản ghi đã cập nhật trong SQL nhưng cache key chưa được xóa ở [endpoint Update].",
+      "avoid": "Redis cache is old data.",
+      "favorite": false
+    },
+    {
+      "id": "pb-b13",
+      "categoryId": "bug-incident",
+      "situation": "Giải thích lỗi 403 Access Denied do thiếu quyền IAM trên AWS S3",
+      "english": "The file export failed with a 403 Access Denied from S3 because our ECS task role is missing the s3:PutObject permission on [the prod bucket].",
+      "vietnamese": "Chức năng xuất file bị lỗi 403 Access Denied từ S3 vì ECS task role của mình đang thiếu quyền s3:PutObject trên [bucket production].",
+      "avoid": "S3 return 403, no IAM permission.",
+      "favorite": false
+    },
+    {
+      "id": "pb-b14",
+      "categoryId": "bug-incident",
+      "situation": "Nhờ QA xóa cache trình duyệt / CloudFront rồi test lại",
+      "english": "I've invalidated the cache after deploying the fix. Could you please do a hard refresh or clear your browser cache and retest?",
+      "vietnamese": "Mình đã xóa cache sau khi deploy bản sửa lỗi rồi. Bạn có thể hard refresh hoặc xóa cache trình duyệt rồi test lại giúp mình không?",
+      "avoid": "Clear cache and test again.",
+      "favorite": false
+    },
+    {
+      "id": "pb-b15",
+      "categoryId": "bug-incident",
+      "situation": "Xác nhận lỗi phát sinh lại (regression) do một commit gần đây",
+      "english": "I traced this regression back to commit [abc1234] from [yesterday's release]. I'm preparing a targeted fix along with a regression test.",
+      "vietnamese": "Mình đã lần ra lỗi phát sinh lại này bắt nguồn từ commit [abc1234] trong [bản release hôm qua]. Mình đang viết bản fix gọn kèm theo regression test.",
+      "avoid": "Old commit broke this feature.",
+      "favorite": false
+    },
+    {
+      "id": "pb-b16",
+      "categoryId": "bug-incident",
+      "situation": "Cảnh báo hiện tượng rò rỉ bộ nhớ (memory leak) hoặc CPU cao trên EC2/ECS",
+      "english": "Heads-up: CPU and memory usage on our [ECS order-api tasks] have climbed past 85%. It might be a memory leak from unclosed HttpClient instances — I'm capturing a dump now.",
+      "vietnamese": "Báo nhanh mọi người: CPU và RAM trên [các task ECS order-api] đã vượt quá 85%. Có thể bị memory leak do không đóng HttpClient — mình đang lấy memory dump để kiểm tra.",
+      "avoid": "Server CPU very high, maybe memory leak.",
+      "favorite": true
+    },
+    {
+      "id": "pb-b17",
+      "categoryId": "bug-incident",
+      "situation": "Báo bản sửa lỗi đã được merge và CI/CD pipeline đang chạy",
+      "english": "The fix PR has been merged into [main], and the GitHub Actions deployment pipeline is currently running. It should be live in about [10 minutes].",
+      "vietnamese": "PR sửa lỗi đã được merge vào [main] và pipeline deploy trên GitHub Actions đang chạy. Khoảng [10 phút] nữa sẽ lên live.",
+      "avoid": "Merged already, pipeline running.",
+      "favorite": false
+    },
+    {
+      "id": "pb-b18",
+      "categoryId": "bug-incident",
+      "situation": "Giải thích lý do ticket bị mở lại (reopen) một cách rõ ràng, tích cực",
+      "english": "Thanks for catching that! I reopened the ticket because the original fix didn't cover [the bulk-import flow]. I'm extending the fix now.",
+      "vietnamese": "Cảm ơn bạn đã phát hiện ra! Mình mở lại ticket vì bản sửa ban đầu chưa bao phủ [luồng import hàng loạt]. Mình đang bổ sung ngay đây.",
+      "avoid": "Reopened because I forgot one case.",
+      "favorite": false
+    },
+    {
+      "id": "pb-b19",
+      "categoryId": "bug-incident",
+      "situation": "Cập nhật việc viết tài liệu phân tích sự cố (post-mortem) và bài học kinh nghiệm",
+      "english": "I've drafted the post-mortem doc covering the timeline, root cause, and action items to prevent this from happening again. Feel free to add your notes.",
+      "vietnamese": "Mình đã viết nháp tài liệu post-mortem gồm mốc thời gian, nguyên nhân gốc và các việc cần làm để tránh tái diễn. Mọi người cứ góp ý thêm nhé.",
+      "avoid": "I wrote incident report, read it.",
+      "favorite": false
+    },
+    {
+      "id": "pb-b20",
+      "categoryId": "bug-incident",
+      "situation": "Xác nhận các chỉ số giám sát (monitoring) đã ổn định sau khi sửa lỗi",
+      "english": "I've been monitoring CloudWatch metrics and Application Insights for the past [30 minutes] — error rates are back to 0% and latency looks healthy.",
+      "vietnamese": "Mình đã theo dõi chỉ số trên CloudWatch và Application Insights suốt [30 phút] qua — tỷ lệ lỗi đã về 0% và độ trễ rất ổn định.",
+      "avoid": "Monitoring is fine now, no more error.",
+      "favorite": true
+    },
+    {
+      "id": "pb-b21",
+      "categoryId": "bug-incident",
+      "situation": "Nhờ DevOps trích xuất hoặc cấp quyền xem log trên môi trường Production",
+      "english": "Hi [Name], I don't have read access to [the prod ALB / CloudWatch log group]. Could you pull the error logs between [14:00 and 14:15 UTC] for me?",
+      "vietnamese": "Chào [Tên], mình chưa có quyền đọc [log group ALB / CloudWatch production]. Bạn có thể trích giúp log lỗi trong khoảng [14:00 đến 14:15 UTC] được không?",
+      "avoid": "Send me prod logs please.",
+      "favorite": false
+    },
+    {
+      "id": "pb-b22",
+      "categoryId": "bug-incident",
+      "situation": "Báo cáo lỗi đến từ sự cố gián đoạn của API bên thứ ba",
+      "english": "The failures aren't on our side — [Stripe / Twilio] is currently experiencing a regional outage. Our retry policy via SQS is queuing requests safely.",
+      "vietnamese": "Lỗi này không phải từ hệ thống mình — [Stripe / Twilio] hiện đang gặp sự cố gián đoạn theo vùng. Cơ chế retry qua SQS đang xếp hàng giữ request an toàn rồi.",
+      "avoid": "Third party API is down, not our bug.",
+      "favorite": false
+    },
+    {
+      "id": "pb-b23",
+      "categoryId": "bug-incident",
+      "situation": "Xác nhận sự cố không gây mất mát hay sai lệch dữ liệu khách hàng",
+      "english": "I audited the affected transactions in the database and can confirm there was zero data loss or duplicate charges during the outage.",
+      "vietnamese": "Mình đã rà soát các giao dịch bị ảnh hưởng trong database và có thể xác nhận hoàn toàn không mất dữ liệu hay bị trừ tiền trùng trong lúc xảy ra sự cố.",
+      "avoid": "Checked DB, no data lost.",
+      "favorite": false
+    },
+    {
+      "id": "pb-b24",
+      "categoryId": "bug-incident",
+      "situation": "Hỏi PM/CS xem có cần gửi thông báo tới các người dùng bị ảnh hưởng không",
+      "english": "Roughly [45 users] hit this error before the hotfix went live. Should we coordinate with Support to notify them and let them know it's resolved?",
+      "vietnamese": "Có khoảng [45 người dùng] gặp lỗi này trước khi hotfix lên live. Mình có nên phối hợp với bên Support để thông báo cho họ biết lỗi đã được xử lý không?",
+      "avoid": "Do we tell users about the bug?",
+      "favorite": false
+    },
+    {
+      "id": "pb-b25",
+      "categoryId": "bug-incident",
+      "situation": "Đóng sự cố (incident) gọn gàng sau khi mọi thứ đã ổn định và cảm ơn cả nhóm",
+      "english": "Everything has been stable since the deployment, so I'm marking this incident as resolved. Huge thanks to everyone who jumped in to help!",
+      "vietnamese": "Mọi thứ đã ổn định từ lúc deploy nên mình xin đánh dấu sự cố này đã được giải quyết. Cảm ơn tất cả mọi người đã xông vào hỗ trợ rất nhanh!",
+      "avoid": "Bug fixed, closing incident now.",
+      "favorite": false
+    },
+    {
+      "id": "pb-r1",
+      "categoryId": "code-review-pr",
+      "situation": "Nhờ đồng nghiệp review Pull Request lịch sự",
+      "english": "Hi team, my PR for [S3 upload service] is ready for review. It's around [150 lines] — link here: [PR URL]. Thanks!",
+      "vietnamese": "Chào team, PR cho [S3 upload service] đã sẵn sàng để review rồi. Khoảng [150 dòng] thôi — link đây nhé: [PR URL]. Cảm ơn mọi người!",
+      "avoid": "Review my PR please.",
+      "favorite": true
+    },
+    {
+      "id": "pb-r2",
+      "categoryId": "code-review-pr",
+      "situation": "Góp ý sửa code nhẹ nhàng, không làm đồng nghiệp khó chịu",
+      "english": "Nice work overall! What do you think about extracting this logic into a helper method to make it easier to read?",
+      "vietnamese": "Tổng thể làm rất tốt! Bạn nghĩ sao nếu tách đoạn logic này thành một hàm phụ cho dễ đọc hơn?",
+      "avoid": "This code is messy, rewrite it.",
+      "favorite": true
+    },
+    {
+      "id": "pb-r3",
+      "categoryId": "code-review-pr",
+      "situation": "Góp ý chi tiết nhỏ không chặn merge (Nitpick)",
+      "english": "Nitpick: we can remove this unused using statement. Already approved — feel free to merge after updating!",
+      "vietnamese": "Góp ý nhỏ thôi: có thể xóa dòng using không dùng này. Mình đã duyệt rồi — sửa xong cứ tự merge nhé!",
+      "avoid": "Remove unused import.",
+      "favorite": false
+    },
+    {
+      "id": "pb-r4",
+      "categoryId": "code-review-pr",
+      "situation": "Cảnh báo vấn đề hiệu năng trong EF Core / SQL khi review",
+      "english": "Good catch on the validation! One concern: calling ToList() here might load the whole table into memory. Could we filter with IQueryable first?",
+      "vietnamese": "Phần validate làm kỹ lắm! Có một điểm lưu ý: gọi ToList() ở đây có thể kéo cả bảng vào RAM. Mình lọc bằng IQueryable trước được không?",
+      "avoid": "ToList() here is wrong and slow.",
+      "favorite": true
+    },
+    {
+      "id": "pb-r5",
+      "categoryId": "code-review-pr",
+      "situation": "Phản hồi sau khi đã sửa theo góp ý review",
+      "english": "Thanks for the great suggestions! I've updated the code and pushed a new commit. Ready for another quick look.",
+      "vietnamese": "Cảm ơn những góp ý rất hay! Mình đã sửa code và đẩy commit mới lên rồi. Nhờ bạn xem nhanh lại nhé.",
+      "avoid": "Fixed, check again.",
+      "favorite": false
+    },
+    {
+      "id": "pb-r6",
+      "categoryId": "code-review-pr",
+      "situation": "Giải thích lịch sự lý do giữ nguyên cách viết hiện tại",
+      "english": "That's a valid point. I kept it this way because [reason], so we avoid breaking [existing service]. What do you think?",
+      "vietnamese": "Ý bạn rất hợp lý. Mình giữ cách viết này vì [lý do] để tránh ảnh hưởng [service cũ]. Bạn thấy ổn không?",
+      "avoid": "No, my way is better.",
+      "favorite": false
+    },
+    {
+      "id": "pb-r7",
+      "categoryId": "code-review-pr",
+      "situation": "Duyệt PR nhanh gọn và tích cực",
+      "english": "LGTM! Clean code and solid unit tests. Approved!",
+      "vietnamese": "Trông rất ổn (LGTM)! Code sạch và unit test chắc chắn. Đã duyệt!",
+      "avoid": "Ok.",
+      "favorite": false
+    },
+    {
+      "id": "pb-r8",
+      "categoryId": "code-review-pr",
+      "situation": "Báo đã xử lý xong merge conflict",
+      "english": "I resolved the merge conflicts with develop and verified that all CI checks pass.",
+      "vietnamese": "Mình đã xử lý xong merge conflict với nhánh develop và kiểm tra tất cả CI test đều xanh rồi.",
+      "avoid": "Fixed conflict.",
+      "favorite": false
+    },
+    {
+      "id": "pb-r9",
+      "categoryId": "code-review-pr",
+      "situation": "Nhờ đồng nghiệp xem nhanh hướng làm trên Draft PR trước khi code sâu",
+      "english": "Hi [Name], I opened a draft PR to share my approach for [SQS message retry]. Could you do a quick sanity check before I finish the tests?",
+      "vietnamese": "Chào [Tên], mình vừa mở một draft PR để chia sẻ hướng làm cho [cơ chế retry SQS]. Bạn xem nhanh giúp xem hướng này ổn không trước khi mình viết tiếp test nhé?",
+      "avoid": "Check my unfinished code if ok.",
+      "favorite": true
+    },
+    {
+      "id": "pb-r10",
+      "categoryId": "code-review-pr",
+      "situation": "Đánh dấu PR là Draft (WIP) để mọi người chưa vội merge",
+      "english": "Heads-up: I've marked this PR as Draft (WIP) while I wire up the [Redis cache] integration. I'll ping the team once it's ready for review.",
+      "vietnamese": "Báo trước nhé: mình đã chuyển PR này sang Draft (WIP) trong lúc tích hợp thêm [Redis cache]. Khi nào xong mình sẽ ping team vào review.",
+      "avoid": "Don't merge yet, not done.",
+      "favorite": false
+    },
+    {
+      "id": "pb-r11",
+      "categoryId": "code-review-pr",
+      "situation": "Giải thích thay đổi có breaking change trong PR",
+      "english": "Note: this PR introduces a breaking change to [the /orders API response]. I've documented the migration steps in the description and coordinated with the frontend team.",
+      "vietnamese": "Lưu ý: PR này có một breaking change đối với [response của API /orders]. Mình đã ghi rõ các bước nâng cấp trong phần mô tả và đã trao đổi trước với team frontend.",
+      "avoid": "Warning, this PR will break old code.",
+      "favorite": true
+    },
+    {
+      "id": "pb-r12",
+      "categoryId": "code-review-pr",
+      "situation": "Góp ý dùng async/await thay cho .Result trong .NET để tránh deadlock",
+      "english": "Could we use await here instead of .Result? Blocking on async calls in ASP.NET Core can lead to thread-pool starvation under high load.",
+      "vietnamese": "Mình dùng await ở đây thay cho .Result được không? Gọi chặn đồng bộ trên tác vụ async trong ASP.NET Core dễ gây nghẽn thread pool khi tải cao.",
+      "avoid": "Don't use .Result, it's bad.",
+      "favorite": true
+    },
+    {
+      "id": "pb-r13",
+      "categoryId": "code-review-pr",
+      "situation": "Góp ý dùng Dependency Injection / interface để dễ viết unit test",
+      "english": "Would you consider injecting an interface like [IEmailService] through DI instead of creating it with new? That would make this class much easier to mock in unit tests.",
+      "vietnamese": "Bạn cân nhắc inject một interface như [IEmailService] qua DI thay vì khởi tạo trực tiếp bằng new nhé? Cách này sẽ giúp mock class dễ hơn nhiều khi viết unit test.",
+      "avoid": "Use DI here, don't use new.",
+      "favorite": false
+    },
+    {
+      "id": "pb-r14",
+      "categoryId": "code-review-pr",
+      "situation": "Đề nghị bổ sung unit test cho trường hợp ngoại lệ (edge case)",
+      "english": "The happy path looks solid! Could we add a unit test covering the case where [the input list is empty or null]?",
+      "vietnamese": "Luồng chính trông rất chắc chắn rồi! Mình thêm một unit test bao phủ trường hợp [danh sách đầu vào rỗng hoặc null] nữa được không?",
+      "avoid": "You forgot to write test for null.",
+      "favorite": false
+    },
+    {
+      "id": "pb-r15",
+      "categoryId": "code-review-pr",
+      "situation": "Hỏi khéo về khả năng phát sinh lỗi null safety",
+      "english": "Is it possible for [order.Customer] to be null here? Adding a null check or using the null-conditional operator might make this safer.",
+      "vietnamese": "Liệu [order.Customer] ở đoạn này có khả năng bị null không nhỉ? Thêm kiểm tra null hoặc dùng toán tử null-conditional có lẽ sẽ an toàn hơn.",
+      "avoid": "What if null? It will crash.",
+      "favorite": false
+    },
+    {
+      "id": "pb-r16",
+      "categoryId": "code-review-pr",
+      "situation": "Góp ý thay chuỗi cứng (magic string) bằng hằng số hoặc enum",
+      "english": "Minor suggestion: could we replace the magic string [\"Completed\"] with a constant or enum so it's less prone to typos?",
+      "vietnamese": "Góp ý nhỏ: mình thay chuỗi cứng [\"Completed\"] bằng hằng số hoặc enum để đỡ bị gõ sai chính tả được không?",
+      "avoid": "Don't hardcode strings like this.",
+      "favorite": false
+    },
+    {
+      "id": "pb-r17",
+      "categoryId": "code-review-pr",
+      "situation": "Khen ngợi đồng nghiệp khi refactor code gọn gàng, dễ đọc",
+      "english": "Really appreciate this refactoring — the controller is so much cleaner and easier to follow now!",
+      "vietnamese": "Rất thích lần refactor này — controller giờ gọn gàng và dễ theo dõi hơn hẳn!",
+      "avoid": "Good code.",
+      "favorite": false
+    },
+    {
+      "id": "pb-r18",
+      "categoryId": "code-review-pr",
+      "situation": "Hỏi lý do thay đổi giá trị cấu hình trong appsettings / AWS config",
+      "english": "Just curious — why did we bump [the Lambda timeout] from [15s to 60s] in appsettings? Want to make sure it's intentional before merging.",
+      "vietnamese": "Mình hỏi chút cho chắc — tại sao mình lại tăng [Lambda timeout] từ [15s lên 60s] trong appsettings vậy? Muốn xác nhận đây là thay đổi có chủ đích trước khi merge.",
+      "avoid": "Why you change this config?",
+      "favorite": false
+    },
+    {
+      "id": "pb-r19",
+      "categoryId": "code-review-pr",
+      "situation": "Giải thích lý do PR hơi lớn và hướng dẫn reviewer cách đọc nhanh",
+      "english": "Sorry this PR is a bit large — most of it is auto-generated EF Core migration files. I'd recommend reviewing [OrderService.cs] first and skipping the snapshot file.",
+      "vietnamese": "Xin lỗi PR này hơi dài một chút — phần lớn là file migration do EF Core tự sinh. Bạn nên xem [OrderService.cs] trước và có thể bỏ qua file snapshot nhé.",
+      "avoid": "PR is big, just read important files.",
+      "favorite": true
+    },
+    {
+      "id": "pb-r20",
+      "categoryId": "code-review-pr",
+      "situation": "Nhắc đồng nghiệp squash các commit lặt vặt trước khi merge",
+      "english": "Everything looks good to me! Could you please squash the WIP commits before merging so our git history stays clean?",
+      "vietnamese": "Mọi thứ trông ổn rồi! Trước khi merge bạn squash các commit WIP lại giúp để lịch sử git được gọn gàng nhé?",
+      "avoid": "Too many commits, squash them.",
+      "favorite": false
+    },
+    {
+      "id": "pb-r21",
+      "categoryId": "code-review-pr",
+      "situation": "Nhờ rebase lên nhánh develop mới nhất trước khi chạy lại CI",
+      "english": "Looks like this branch is a few commits behind develop. Could you rebase onto the latest develop so we can re-run CI?",
+      "vietnamese": "Có vẻ nhánh này đang chậm vài commit so với develop. Bạn rebase lên bản develop mới nhất để chạy lại CI giúp mình nhé?",
+      "avoid": "Update your branch first.",
+      "favorite": false
+    },
+    {
+      "id": "pb-r22",
+      "categoryId": "code-review-pr",
+      "situation": "Báo khéo cho tác giả PR biết CI build hoặc test đang bị lỗi",
+      "english": "Heads-up: the GitHub Actions build failed on [the integration test step]. Could you take a look when you have a moment?",
+      "vietnamese": "Báo nhanh nhé: bước build GitHub Actions đang bị fail ở [phần integration test]. Khi nào tiện bạn xem qua giúp nhé?",
+      "avoid": "Your PR broke CI, fix it.",
+      "favorite": false
+    },
+    {
+      "id": "pb-r23",
+      "categoryId": "code-review-pr",
+      "situation": "Công nhận và cảm ơn reviewer đã phát hiện lỗi tinh tế",
+      "english": "Great catch! I completely missed that race condition. I'll fix it right away and add a test case for it.",
+      "vietnamese": "Bạn bắt lỗi tinh quá! Mình bỏ sót hoàn toàn lỗi race condition đó. Mình sẽ sửa ngay và viết thêm test case cho trường hợp này.",
+      "avoid": "Oh yeah, my mistake.",
+      "favorite": true
+    },
+    {
+      "id": "pb-r24",
+      "categoryId": "code-review-pr",
+      "situation": "Hỏi xác nhận xem đã an toàn để merge trước giờ đóng băng code (code freeze) chưa",
+      "english": "Since we have a release freeze at [5 p.m.], is it still safe to merge this PR now, or should we hold it until after the deployment?",
+      "vietnamese": "Vì [5 giờ chiều] mình đóng băng code để release, giờ merge PR này có an toàn không hay nên giữ lại chờ deploy xong?",
+      "avoid": "Can I merge before release?",
+      "favorite": false
+    },
+    {
+      "id": "pb-r25",
+      "categoryId": "code-review-pr",
+      "situation": "Đề xuất revert commit gây lỗi build một cách lịch sự, không đổ lỗi",
+      "english": "It looks like commit [abc123] accidentally broke [the staging build]. Let's revert it for now to unblock the team, and we can re-apply it once the fix is ready.",
+      "vietnamese": "Có vẻ commit [abc123] vô tình làm lỗi [bản build staging]. Mình tạm revert để không chặn cả team, rồi sẽ đưa lại sau khi sửa xong nhé.",
+      "avoid": "Your commit broke build, I revert it.",
+      "favorite": false
+    },
+    {
+      "id": "pb-e1",
+      "categoryId": "slack-email",
+      "situation": "Báo trễ deadline khéo léo kèm thời gian mới rõ ràng",
+      "english": "Hi [Name], just an update on [Task]: I ran into a tricky edge case, so I'll need a bit more time. I'll have it ready by [4 p.m. today]. Thanks for understanding!",
+      "vietnamese": "Chào [Tên], cập nhật nhanh về [Task]: mình gặp một trường hợp ngoại lệ hơi phức tạp nên cần thêm chút thời gian. Mình sẽ xong trước [4 giờ chiều nay]. Cảm ơn bạn đã thông cảm!",
+      "avoid": "Sorry I'm late, cannot finish on time.",
+      "favorite": true
+    },
+    {
+      "id": "pb-e2",
+      "categoryId": "slack-email",
+      "situation": "Xin nghỉ phép (Out of Office) và bàn giao công việc",
+      "english": "Hi team, just a heads-up that I'll be out of office on [Friday] for a personal matter. All my urgent tasks are wrapped up, and [Teammate] can cover if anything comes up.",
+      "vietnamese": "Chào team, mình xin phép báo trước sẽ nghỉ vào [thứ Sáu] vì việc cá nhân. Các task gấp mình đã xong hết, và [Đồng nghiệp] có thể hỗ trợ nếu có việc phát sinh.",
+      "avoid": "I want off Friday.",
+      "favorite": true
+    },
+    {
+      "id": "pb-e3",
+      "categoryId": "slack-email",
+      "situation": "Nhờ DevOps cấp quyền AWS / tài khoản Staging",
+      "english": "Hi [Name], could you please grant our backend IAM role read/write permission to the [staging S3 bucket] when you get a chance? Really appreciate your help!",
+      "vietnamese": "Chào [Tên], khi nào tiện bạn có thể cấp quyền đọc/ghi cho IAM role backend vào [staging S3 bucket] được không? Cảm ơn bạn rất nhiều!",
+      "avoid": "Give me S3 permission.",
+      "favorite": true
+    },
+    {
+      "id": "pb-e4",
+      "categoryId": "slack-email",
+      "situation": "Hẹn một cuộc gọi nhanh để trao đổi đỡ phải gõ dài",
+      "english": "This might be faster over a quick call. Are you available for 10 minutes around [2 p.m.]?",
+      "vietnamese": "Chuyện này trao đổi qua cuộc gọi nhanh chắc sẽ gọn hơn. Bạn có rảnh 10 phút tầm [2 giờ chiều] không?",
+      "avoid": "Call me now.",
+      "favorite": false
+    },
+    {
+      "id": "pb-e5",
+      "categoryId": "slack-email",
+      "situation": "Nhắc nhẹ (follow up) khi đồng nghiệp chưa phản hồi",
+      "english": "Hi [Name], just gently following up on this thread in case it got buried. Let me know what you think!",
+      "vietnamese": "Chào [Tên], mình nhắn nhắc nhẹ lại luồng này phòng trường hợp tin bị trôi. Có gì báo mình biết ý kiến nhé!",
+      "avoid": "Why you didn't reply me?",
+      "favorite": true
+    },
+    {
+      "id": "pb-e6",
+      "categoryId": "slack-email",
+      "situation": "Xin lỗi vì trả lời tin nhắn/email chậm",
+      "english": "Apologies for the delayed response — I was focused on a production fix. Here are the details you requested:",
+      "vietnamese": "Xin lỗi vì phản hồi muộn — mình vừa tập trung xử lý bản fix production. Đây là thông tin bạn cần nhé:",
+      "avoid": "Sorry late reply, I was busy.",
+      "favorite": false
+    },
+    {
+      "id": "pb-e7",
+      "categoryId": "slack-email",
+      "situation": "Báo mạng yếu / phải rời máy vài phút khi làm remote",
+      "english": "Quick heads-up: I'm stepping away for 15 minutes (AFK) and will be right back.",
+      "vietnamese": "Báo nhanh cả nhà: mình rời máy khoảng 15 phút (AFK) rồi quay lại ngay nhé.",
+      "avoid": "I go out 15 mins.",
+      "favorite": false
+    },
+    {
+      "id": "pb-e8",
+      "categoryId": "slack-email",
+      "situation": "Cảm ơn chuyên nghiệp sau khi được đồng nghiệp hỗ trợ",
+      "english": "Thanks a lot for your quick help — that solved the issue right away! Really appreciate it.",
+      "vietnamese": "Cảm ơn bạn đã hỗ trợ rất nhanh — cách đó giải quyết dứt điểm lỗi ngay lập tức! Rất cảm kích bạn.",
+      "avoid": "Thank you, ok now.",
+      "favorite": false
+    },
+    {
+      "id": "pb-e9",
+      "categoryId": "slack-email",
+      "situation": "Báo kết thúc ngày làm việc (signing off EOD) cho team remote",
+      "english": "Wrapping up for the day on my end! I've pushed my latest changes to [branch name] and updated Jira. Have a great evening, everyone!",
+      "vietnamese": "Mình xin phép kết thúc ngày làm việc ở đây nhé! Mình đã đẩy code mới nhất lên [tên nhánh] và cập nhật Jira rồi. Chúc mọi người buổi tối vui vẻ!",
+      "avoid": "Bye, I go home now.",
+      "favorite": false
+    },
+    {
+      "id": "pb-e10",
+      "categoryId": "slack-email",
+      "situation": "Hỏi thẳng vấn đề kèm ngữ cảnh (tránh chỉ nhắn mỗi \"Hi\" rồi chờ)",
+      "english": "Hi [Name], hope you're doing well! Quick question when you're free: do we already have an [SNS topic] set up for [order notifications], or should I create a new one?",
+      "vietnamese": "Chào [Tên], chúc bạn ngày mới tốt lành! Khi nào rảnh cho mình hỏi nhanh: bên mình đã tạo sẵn [SNS topic] cho [thông báo đơn hàng] chưa hay mình tự tạo mới?",
+      "avoid": "Hi [Name]. You there?",
+      "favorite": true
+    },
+    {
+      "id": "pb-e11",
+      "categoryId": "slack-email",
+      "situation": "Xin đổi lịch họp khi lệch múi giờ hoặc bị trùng lịch đột xuất",
+      "english": "Hi [Name], would you mind moving our [3 p.m. UTC] sync by 30 minutes? I have an overlapping production review, and I want to make sure I can give this my full attention.",
+      "vietnamese": "Chào [Tên], mình lùi buổi họp lúc [3 giờ chiều UTC] thêm 30 phút được không? Mình bị trùng một buổi review production và muốn tập trung trọn vẹn cho cuộc họp này.",
+      "avoid": "I cannot join at 3pm, change time.",
+      "favorite": true
+    },
+    {
+      "id": "pb-e12",
+      "categoryId": "slack-email",
+      "situation": "Từ chối khéo cuộc họp không bắt buộc hoặc đầu việc phát sinh ngoài kế hoạch",
+      "english": "Thanks for looping me in! Since I'm heads-down on the [payment migration] deadline today, could I skip this call and catch up via the notes unless you specifically need my input?",
+      "vietnamese": "Cảm ơn bạn đã mời! Vì hôm nay mình đang tập trung tối đa cho deadline [chuyển đổi hệ thống thanh toán], mình xin phép không tham gia và đọc biên bản sau, trừ khi bạn cần ý kiến trực tiếp từ mình nhé?",
+      "avoid": "I'm too busy, I won't join.",
+      "favorite": false
+    },
+    {
+      "id": "pb-e13",
+      "categoryId": "slack-email",
+      "situation": "Kéo thêm đồng nghiệp phụ trách liên quan vào luồng chat hoặc email",
+      "english": "Looping in @[Name] here since they own the [authentication service] and can give us the most accurate answer on this.",
+      "vietnamese": "Mình kéo thêm @[Tên] vào luồng này vì bạn ấy phụ trách [authentication service] và có thể cho tụi mình câu trả lời chính xác nhất.",
+      "avoid": "Ask @[Name], I don't know.",
+      "favorite": false
+    },
+    {
+      "id": "pb-e14",
+      "categoryId": "slack-email",
+      "situation": "Gửi tóm tắt biên bản họp và danh sách đầu việc (action items) sau cuộc họp",
+      "english": "Thanks everyone for the productive call! Here's a quick recap of our decisions and action items: [1. Task A - @Owner, 2. Task B - @Owner]. Let me know if I missed anything.",
+      "vietnamese": "Cảm ơn mọi người vì cuộc họp rất hiệu quả! Đây là tóm tắt nhanh các quyết định và đầu việc: [1. Việc A - @Người phụ trách, 2. Việc B - @Người phụ trách]. Có thiếu gì mọi người bổ sung nhé.",
+      "avoid": "Here is what we talked about:",
+      "favorite": true
+    },
+    {
+      "id": "pb-e15",
+      "categoryId": "slack-email",
+      "situation": "Thông báo trước cho team về lịch deploy hoặc bảo trì hệ thống",
+      "english": "Heads-up team: we'll be deploying [v2.4] to staging at [2 p.m. ICT]. Expect about [5 minutes] of brief downtime while the database migrations run.",
+      "vietnamese": "Báo trước cho team: tụi mình sẽ deploy [bản v2.4] lên staging lúc [2 giờ chiều giờ VN]. Hệ thống có thể gián đoạn nhẹ khoảng [5 phút] trong lúc chạy database migration.",
+      "avoid": "Deploying now, staging will be down.",
+      "favorite": false
+    },
+    {
+      "id": "pb-e16",
+      "categoryId": "slack-email",
+      "situation": "Xin cấp quyền truy cập repo GitHub, bảng Jira hoặc AWS console",
+      "english": "Hi [Name], could you please add me to the [billing-api] GitHub repo and the corresponding Jira board? I'm picking up a ticket there this sprint. Thanks!",
+      "vietnamese": "Chào [Tên], bạn thêm mình vào repo GitHub [billing-api] và bảng Jira tương ứng giúp mình được không? Sprint này mình sẽ nhận một ticket bên đó. Cảm ơn bạn!",
+      "avoid": "I don't have access to repo, add me.",
+      "favorite": false
+    },
+    {
+      "id": "pb-e17",
+      "categoryId": "slack-email",
+      "situation": "Xác nhận đã nhận được email hoặc tài liệu và hẹn thời gian phản hồi",
+      "english": "Thanks for sending over the [architecture spec] — received! I'll review it thoroughly and share my feedback by [tomorrow noon].",
+      "vietnamese": "Cảm ơn bạn đã gửi [tài liệu kiến trúc] — mình đã nhận được rồi! Mình sẽ đọc kỹ và gửi góp ý trước [trưa mai] nhé.",
+      "avoid": "Got it.",
+      "favorite": false
+    },
+    {
+      "id": "pb-e18",
+      "categoryId": "slack-email",
+      "situation": "Hỏi khéo xem đồng nghiệp có rảnh để review giúp PR hoặc tài liệu không",
+      "english": "Hey [Name], do you have any bandwidth this afternoon to take a quick look at [PR #142]? No rush if you're swamped — happy to ask someone else too.",
+      "vietnamese": "Chào [Tên], chiều nay bạn có chút thời gian rảnh để ngó nhanh qua [PR #142] không? Không gấp đâu nếu bạn đang bận — mình cũng có thể nhờ người khác.",
+      "avoid": "Are you free? Check this for me.",
+      "favorite": false
+    },
+    {
+      "id": "pb-e19",
+      "categoryId": "slack-email",
+      "situation": "Gửi tổng kết công việc cuối tuần vào chiều thứ Sáu (Friday wrap-up)",
+      "english": "Happy Friday team! Quick weekly wrap-up from my side: shipped [Feature A], fixed [Bug B], and lined up [Task C] for Monday. Have a wonderful weekend!",
+      "vietnamese": "Chúc team thứ Sáu vui vẻ! Tóm tắt nhanh tuần này từ mình: đã hoàn thành [Tính năng A], sửa xong [Lỗi B], và chuẩn bị sẵn [Task C] cho thứ Hai. Chúc mọi người cuối tuần thật vui!",
+      "avoid": "This week I did A and B. Weekend now.",
+      "favorite": false
+    },
+    {
+      "id": "pb-e20",
+      "categoryId": "slack-email",
+      "situation": "Chào đón đồng nghiệp mới gia nhập team remote",
+      "english": "Welcome aboard, [Name]! Super excited to have you on the team. Feel free to reach out anytime if you need help setting up the [.NET local environment] or navigating the codebase.",
+      "vietnamese": "Chào mừng [Tên] gia nhập team! Rất vui được làm việc cùng bạn. Cứ nhắn mình bất cứ lúc nào nếu cần hỗ trợ cài đặt [môi trường .NET local] hay tìm hiểu codebase nhé.",
+      "avoid": "Welcome to team. Tell me if need help.",
+      "favorite": false
+    },
+    {
+      "id": "pb-e21",
+      "categoryId": "slack-email",
+      "situation": "Chúc mừng đồng nghiệp vừa ra mắt tính năng hoặc hoàn thành bản release",
+      "english": "Huge congrats on getting [the v2 checkout] live, [Name]! Smooth release with zero downtime — awesome work!",
+      "vietnamese": "Chúc mừng [Tên] đã đưa [tính năng thanh toán v2] lên production thành công nhé! Release mượt mà không hề gián đoạn — quá đỉnh!",
+      "avoid": "Good job on release.",
+      "favorite": false
+    },
+    {
+      "id": "pb-e22",
+      "categoryId": "slack-email",
+      "situation": "Làm rõ lại một hiểu nhầm trong tin nhắn chat một cách nhẹ nhàng",
+      "english": "Apologies if my earlier message wasn't clear — I meant we should [keep the existing endpoint] rather than replacing it. Let me know if that makes more sense!",
+      "vietnamese": "Xin lỗi nếu tin nhắn trước của mình diễn đạt chưa rõ — ý mình là nên [giữ lại endpoint cũ] chứ không phải thay thế nó. Bạn xem như vậy đã rõ hơn chưa nhé!",
+      "avoid": "You misunderstood me.",
+      "favorite": false
+    },
+    {
+      "id": "pb-e23",
+      "categoryId": "slack-email",
+      "situation": "Nhờ đồng nghiệp góp ý cho tài liệu kỹ thuật / RFC trước khi chốt thiết kế",
+      "english": "Hi team, I put together a short RFC for [migrating our background jobs to AWS Lambda]: [Doc URL]. Would love your thoughts and comments by [Wednesday] before we lock in the design.",
+      "vietnamese": "Chào team, mình đã soạn một bản RFC ngắn cho việc [chuyển các background job sang AWS Lambda]: [Link tài liệu]. Rất mong nhận được góp ý của mọi người trước [thứ Tư] để chốt thiết kế.",
+      "avoid": "Read my doc and give feedback.",
+      "favorite": true
+    },
+    {
+      "id": "pb-e24",
+      "categoryId": "slack-email",
+      "situation": "Xin lỗi lịch sự vì lỡ bỏ sót tin nhắn hoặc tag trên Slack/Teams",
+      "english": "So sorry I missed your mention earlier — my Slack notifications were muted while I was in a focus session. Looking into this right now!",
+      "vietnamese": "Xin lỗi nhiều vì mình lỡ bỏ sót tag của bạn lúc nãy — mình tắt thông báo Slack khi đang tập trung làm việc. Mình xem ngay đây!",
+      "avoid": "Sorry I didn't see your message.",
+      "favorite": false
+    },
+    {
+      "id": "pb-e25",
+      "categoryId": "slack-email",
+      "situation": "Gửi tài liệu bàn giao công việc trước kỳ nghỉ lễ hoặc nghỉ phép dài ngày",
+      "english": "Hi team, ahead of my upcoming leave from [Dec 24 to Jan 2], I've put together a quick handover doc covering [active tickets, deployment notes, and contacts]: [Doc URL]. Please let me know before [Friday] if anything needs extra context!",
+      "vietnamese": "Chào team, trước kỳ nghỉ của mình từ [24/12 đến 02/01], mình đã chuẩn bị sẵn một tài liệu bàn giao ngắn gồm [các ticket đang chạy, lưu ý deploy và đầu mối liên hệ]: [Link tài liệu]. Nhắn mình trước [thứ Sáu] nếu có phần nào cần làm rõ thêm nhé!",
+      "avoid": "I am on holiday next week, read this doc.",
+      "favorite": false
+    }
+  ]
+}

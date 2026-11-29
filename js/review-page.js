@@ -116,7 +116,7 @@
                 }
               </div>
               ${
-                term.image
+                term.image && localStorage.getItem("bt_toeic_show_images_v1") !== "0"
                   ? `<div class="termlist-item-media" style="width:165px;"><img src="${APP.escapeHtml(term.image)}" alt="${APP.escapeHtml(term.word)}" onerror="this.parentElement.style.display='none'" /></div>`
                   : ""
               }

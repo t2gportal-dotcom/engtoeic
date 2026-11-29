@@ -1,5 +1,5 @@
 /* BT TOEIC — Lightweight Service Worker for PWA install & fast asset caching */
-const CACHE_NAME = "bt-toeic-shell-v6";
+const CACHE_NAME = "bt-toeic-shell-v7";
 const SHELL_ASSETS = [
   "./login.html",
   "./index.html",
@@ -7,13 +7,16 @@ const SHELL_ASSETS = [
   "./podcast.html",
   "./speaking.html",
   "./software-vocab.html",
+  "./phrasebook.html",
+  "./daily-routine.html",
   "./manifest.json",
   "./css/tokens.css",
   "./css/layout.css",
   "./css/components.css",
   "./js/auth.js",
   "./js/common.js",
-  "./js/data.js"
+  "./js/data.js",
+  "./js/json-db.js"
 ];
 
 self.addEventListener("install", (event) => {

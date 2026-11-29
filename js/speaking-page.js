@@ -4,6 +4,8 @@
 
   const APP = window.BT_TOEIC_APP;
   const SP_DATA = window.BT_TOEIC_SPEAKING_DATA;
+  const JSON_DB = window.BT_TOEIC_JSON_DB;
+  const IS_ADMIN = Boolean(window.BT_TOEIC_AUTH && window.BT_TOEIC_AUTH.isAdmin && window.BT_TOEIC_AUTH.isAdmin());
   const SETTINGS_KEY = "bt_toeic_speaking_settings_v1";
   const HISTORY_KEY = "bt_toeic_speaking_history_v1";
   const CUSTOM_PROMPTS_KEY = "bt_toeic_speaking_custom_v1";
@@ -19,6 +21,37 @@
     "#8b5cf6",
     "#ef4444"
   ];
+
+  const spStore = JSON_DB
+    ? JSON_DB.createStore({
+        name: "speaking-custom",
+        localKey: "bt_toeic_db_speaking-custom_v1",
+        normalize: (raw) => {
+          const obj = raw && typeof raw === "object" ? raw : {};
+          return {
+            version: 1,
+            updatedAt: obj.updatedAt || new Date().toISOString(),
+            customCategories: Array.isArray(obj.customCategories) ? obj.customCategories : [],
+            customPrompts: Array.isArray(obj.customPrompts) ? obj.customPrompts : [],
+            history: Array.isArray(obj.history) ? obj.history : []
+          };
+        }
+      })
+    : null;
+
+  async function persistSpeakingJson() {
+    saveJson(CUSTOM_CATS_KEY, state.customCategories);
+    saveJson(CUSTOM_PROMPTS_KEY, state.customPrompts);
+    saveJson(HISTORY_KEY, state.history);
+    if (spStore) {
+      await spStore.save({
+        version: 1,
+        customCategories: state.customCategories,
+        customPrompts: state.customPrompts,
+        history: state.history
+      });
+    }
+  }
 
   const DEFAULT_SETTINGS = {
     prepSec: 10, // 0 | 5 | 10 | 15
@@ -634,7 +667,7 @@
 
       state.history.unshift(historyEntry);
       if (state.history.length > 50) state.history = state.history.slice(0, 50);
-      saveJson(HISTORY_KEY, state.history);
+      persistSpeakingJson();
 
       state.lastResult = {
         ...historyEntry,
@@ -1080,7 +1113,7 @@
                       ${p.tag ? `<span class="sp-badge-pill sp-badge-tag">${APP.escapeHtml(p.tag)}</span>` : ""}
                       <span class="sp-badge-pill sp-badge-level">${APP.escapeHtml(p.level || "B1-B2")}</span>
                       ${times > 0 ? `<span class="activity-status-pill">${times}x</span>` : ""}
-                      ${isCustom ? `<button type="button" class="sp-nav-mini" data-del-custom-prompt="${APP.escapeHtml(p.id)}" style="color:var(--color-danger);" title="Xóa câu hỏi tự tạo">Xóa</button>` : ""}
+                      ${IS_ADMIN && isCustom ? `<button type="button" class="sp-nav-mini" data-del-custom-prompt="${APP.escapeHtml(p.id)}" style="color:var(--color-danger);" title="Xóa câu hỏi tự tạo">Xóa</button>` : ""}
                     </div>
                   </div>
                 `;
@@ -1095,9 +1128,7 @@
       bottomBodyHtml =
         state.history.length > 0
           ? `
-            <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
-              <button type="button" class="clear-search-btn" id="clearHistoryBtn" style="color:var(--color-danger);">Xóa lịch sử luyện tập</button>
-            </div>
+            ${IS_ADMIN ? `<div style="display:flex; justify-content:flex-end; margin-bottom:10px;"><button type="button" class="clear-search-btn" id="clearHistoryBtn" style="color:var(--color-danger);">Xóa lịch sử luyện tập</button></div>` : ""}
             ${state.history
               .map((h) => {
                 const audioUrl = state.sessionAudioUrls.get(h.id) || "";
@@ -1124,11 +1155,17 @@
           <h1 class="learncourse-heading-xl">${APP.escapeHtml(headingTitle)}</h1>
           <p class="sp-hero-subtitle">${APP.escapeHtml(headingSub)}</p>
         </div>
-        <div class="sp-hero-actions">
-          <button type="button" class="btn btn-outline" id="openSpCatsBtn">Quản lý Category</button>
-          <button type="button" class="btn btn-primary" id="openCustomPromptBtn">+ Thêm câu hỏi</button>
-        </div>
+        ${
+          IS_ADMIN
+            ? `<div class="sp-hero-actions">
+                <button type="button" class="btn btn-outline" id="openSpCatsBtn">Quản lý Category</button>
+                <button type="button" class="btn btn-primary" id="openCustomPromptBtn">+ Thêm câu hỏi</button>
+              </div>`
+            : ""
+        }
       </div>
+
+      ${spStore ? spStore.renderBarHtml(APP.escapeHtml) : ""}
 
       <div class="sp-cat-chips">${chipsHtml}</div>
       ${subTagsHtml}
@@ -1290,7 +1327,40 @@
     });
   }
 
-  mainContentMount.addEventListener("click", (e) => {
+  mainContentMount.addEventListener("click", async (e) => {
+    const jdbBtn = e.target.closest("[data-jdb-action]");
+    if (jdbBtn && spStore) {
+      const act = jdbBtn.dataset.jdbAction;
+      const spImportInput = document.getElementById("spImportJsonInput");
+      if (act === "connect") {
+        const res = await spStore.connectFile();
+        if (res.ok) {
+          state.customCategories = spStore.data.customCategories;
+          state.customPrompts = spStore.data.customPrompts;
+          state.history = spStore.data.history;
+          APP.showToast(`Đã kết nối trực tiếp với ${res.fileName}!`);
+        }
+        renderAll();
+      } else if (act === "export") {
+        spStore.exportFile();
+        APP.showToast("Đã tải file speaking-custom.json!");
+      } else if (act === "import" && spImportInput) {
+        spImportInput.click();
+      } else if (act === "reload") {
+        try {
+          await spStore.reloadOriginal();
+          state.customCategories = spStore.data.customCategories;
+          state.customPrompts = spStore.data.customPrompts;
+          state.history = spStore.data.history;
+          APP.showToast("Đã đồng bộ lại từ data/speaking-custom.json gốc!");
+          renderAll();
+        } catch (_) {
+          APP.showToast("Không tải lại được file gốc.");
+        }
+      }
+      return;
+    }
+
     const catBtn = e.target.closest("[data-sp-cat]");
     if (catBtn) {
       selectCategory(catBtn.dataset.spCat);
@@ -1313,15 +1383,16 @@
 
     const delCustomBtn = e.target.closest("[data-del-custom-prompt]");
     if (delCustomBtn) {
+      if (!IS_ADMIN) return;
       e.stopPropagation();
       const pid = delCustomBtn.dataset.delCustomPrompt;
       state.customPrompts = state.customPrompts.filter((p) => p.id !== pid);
-      saveJson(CUSTOM_PROMPTS_KEY, state.customPrompts);
+      await persistSpeakingJson();
       if (state.activePromptId === pid) {
         const list = getFilteredPrompts();
         state.activePromptId = list[0] ? list[0].id : "";
       }
-      APP.showToast("Đã xóa câu hỏi tự tạo.");
+      APP.showToast("Đã xóa câu hỏi tự tạo khỏi JSON.");
       renderAll();
       return;
     }
@@ -1409,7 +1480,7 @@
     if (e.target.closest("#clearHistoryBtn")) {
       state.history = [];
       state.sessionAudioUrls.clear();
-      saveJson(HISTORY_KEY, []);
+      await persistSpeakingJson();
       APP.showToast("Đã xóa lịch sử luyện Speaking.");
       renderMain();
     }
@@ -1417,6 +1488,7 @@
 
   /* Custom Prompt Modal */
   function openCustomModal() {
+    if (!IS_ADMIN) return;
     const cats = getAllCategories();
     const defaultCat =
       state.activeCategoryId !== "all" ? state.activeCategoryId : cats[0] ? cats[0].id : "software";
@@ -1446,6 +1518,7 @@
 
   customPromptForm.addEventListener("submit", (e) => {
     e.preventDefault();
+    if (!IS_ADMIN) return;
     const question = cpQuestionInput.value.trim();
     if (!question) return;
     const keywords = cpKeywordsInput.value
@@ -1464,7 +1537,7 @@
       sampleAnswer: cpSampleInput.value.trim()
     };
     state.customPrompts.unshift(newPrompt);
-    saveJson(CUSTOM_PROMPTS_KEY, state.customPrompts);
+    persistSpeakingJson().then(() => renderAll());
     state.activeCategoryId = chosenCat;
     state.activeSubTag = "all";
     state.activePromptId = newPrompt.id;
@@ -1472,7 +1545,7 @@
     state.lastResult = null;
     syncUrlCat();
     closeCustomModal();
-    APP.showToast("Đã thêm câu hỏi Speaking mới!");
+    APP.showToast("Đã thêm câu hỏi Speaking mới vào JSON!");
     renderAll();
   });
 
@@ -1516,7 +1589,7 @@
   }
 
   function openCategoryModal() {
-    if (!spCategoryModal) return;
+    if (!IS_ADMIN || !spCategoryModal) return;
     spCatNameInput.value = "";
     spCatDescInput.value = "";
     state.selectedCatColor = CAT_COLORS[getAllCategories().length % CAT_COLORS.length];
@@ -1549,6 +1622,7 @@
   if (spCategoryForm) {
     spCategoryForm.addEventListener("submit", (e) => {
       e.preventDefault();
+      if (!IS_ADMIN) return;
       const name = spCatNameInput.value.trim();
       if (!name) return;
       if (getAllCategories().some((c) => c.name.toLowerCase() === name.toLowerCase())) {
@@ -1563,12 +1637,12 @@
         description: spCatDescInput.value.trim(),
         color: state.selectedCatColor
       });
-      saveJson(CUSTOM_CATS_KEY, state.customCategories);
+      persistSpeakingJson().then(() => renderAll());
       spCatNameInput.value = "";
       spCatDescInput.value = "";
       renderCatManageList();
       renderAll();
-      APP.showToast(`Đã thêm Category "${name}"!`);
+      APP.showToast(`Đã thêm Category "${name}" vào JSON!`);
     });
   }
   if (spCatManageList) {
@@ -1580,12 +1654,30 @@
       state.customPrompts.forEach((p) => {
         if (p.categoryId === cid) p.categoryId = "software";
       });
-      saveJson(CUSTOM_CATS_KEY, state.customCategories);
-      saveJson(CUSTOM_PROMPTS_KEY, state.customPrompts);
+      persistSpeakingJson().then(() => renderAll());
       if (state.activeCategoryId === cid) state.activeCategoryId = "all";
       renderCatManageList();
       renderAll();
-      APP.showToast("Đã xóa Category tự tạo.");
+      APP.showToast("Đã xóa Category tự tạo khỏi JSON.");
+    });
+  }
+
+  const spImportInput = document.getElementById("spImportJsonInput");
+  if (spImportInput && spStore) {
+    spImportInput.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      spImportInput.value = "";
+      if (!file) return;
+      try {
+        await spStore.importFile(file);
+        state.customCategories = spStore.data.customCategories;
+        state.customPrompts = spStore.data.customPrompts;
+        state.history = spStore.data.history;
+        APP.showToast("Đã nhập dữ liệu Speaking từ file JSON!");
+        renderAll();
+      } catch (_) {
+        APP.showToast("File JSON không hợp lệ.");
+      }
     });
   }
 
@@ -1598,14 +1690,22 @@
   window.addEventListener("pagehide", stopAllTimersAndAudio);
   window.addEventListener("beforeunload", stopAllTimersAndAudio);
 
-  // Validate initial category param & select first prompt in it
-  if (state.activeCategoryId !== "all" && !getAllCategories().some((c) => c.id === state.activeCategoryId)) {
-    state.activeCategoryId = "all";
-  }
-  const initList = getFilteredPrompts();
-  if (initList.length > 0 && !initList.some((p) => p.id === state.activePromptId)) {
-    state.activePromptId = initList[0].id;
-  }
-
-  renderAll();
+  (async function bootstrap() {
+    if (spStore) {
+      await spStore.load();
+      if (spStore.data.customCategories.length > 0 || spStore.data.customPrompts.length > 0 || spStore.data.history.length > 0) {
+        state.customCategories = spStore.data.customCategories;
+        state.customPrompts = spStore.data.customPrompts;
+        state.history = spStore.data.history;
+      }
+    }
+    if (state.activeCategoryId !== "all" && !getAllCategories().some((c) => c.id === state.activeCategoryId)) {
+      state.activeCategoryId = "all";
+    }
+    const initList = getFilteredPrompts();
+    if (initList.length > 0 && !initList.some((p) => p.id === state.activePromptId)) {
+      state.activePromptId = initList[0].id;
+    }
+    renderAll();
+  })();
 })();

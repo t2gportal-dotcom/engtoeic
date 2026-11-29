@@ -18,16 +18,7 @@
   });
 
   function renderSidebar() {
-    sidebarMenuList.innerHTML = APP.DATA.course.menus
-      .map((menu) => {
-        const isActive = menu.id === "dictation-toeic";
-        return `
-          <a href="${APP.getMenuHref(menu.id)}" class="learncourse-sidebar-item${isActive ? " is-active" : ""}">
-            <span>${APP.escapeHtml(menu.title)}</span>
-          </a>
-        `;
-      })
-      .join("");
+    APP.renderCourseSidebar(sidebarMenuList, "dictation-toeic");
   }
 
   function renderBreadcrumb() {

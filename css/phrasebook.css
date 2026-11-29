@@ -1,0 +1,263 @@
+/* ==========================================================================
+   BT TOEIC — Dev Remote Survival Phrasebook (phrasebook.html)
+   ========================================================================== */
+
+.pb-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 22px;
+}
+
+.pb-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 0 14px;
+}
+
+.pb-subtitle {
+  margin: 5px 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.pb-chips-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 14px;
+}
+
+.pb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.pb-chip:hover {
+  border-color: var(--color-primary);
+  color: var(--color-text);
+}
+
+.pb-chip.is-active {
+  background: var(--color-primary-gradient);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: var(--shadow-primary);
+}
+
+.pb-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pb-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.pb-toolbar .search-input-wrap {
+  min-width: 240px;
+}
+
+/* Phrase Card */
+.pb-card {
+  padding: 18px 20px;
+  margin-bottom: 14px;
+}
+
+.pb-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.pb-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pb-cat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.pb-situation {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+[data-theme="dark"] .pb-situation {
+  color: #a5b4fc;
+}
+
+.pb-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pb-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 29px;
+  padding: 0 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.14s ease;
+}
+
+.pb-mini-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background-color: var(--color-blue-50);
+}
+
+.pb-mini-btn.is-fav {
+  border-color: #f59e0b;
+  color: #d97706;
+  background-color: rgba(245, 158, 11, 0.12);
+}
+
+.pb-mini-btn.is-danger:hover {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+  background-color: rgba(239, 68, 68, 0.1);
+}
+
+.pb-english {
+  margin: 0 0 8px;
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.pb-slot {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 5px;
+  background-color: var(--color-blue-50);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+[data-theme="dark"] .pb-slot {
+  color: #a5b4fc;
+}
+
+.pb-vietnamese {
+  margin: 0 0 10px;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.pb-avoid-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  background-color: rgba(239, 68, 68, 0.08);
+  color: var(--color-danger);
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.pb-audio-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+/* Modal Forms */
+.pb-form-group {
+  margin-bottom: 12px;
+}
+
+.pb-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.pb-input {
+  height: 40px;
+  padding: 8px 12px;
+}
+
+.pb-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  resize: vertical;
+  outline: none;
+}
+
+.pb-textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14);
+}
+
+@media (max-width: 640px) {
+  .pb-container {
+    padding: 0 12px;
+  }
+
+  .pb-card {
+    padding: 14px;
+  }
+
+  .pb-english {
+    font-size: 1rem;
+  }
+}

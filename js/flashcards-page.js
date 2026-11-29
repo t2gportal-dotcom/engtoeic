@@ -14,6 +14,7 @@
   const RATE_STORAGE_KEY = "bt_toeic_speech_rate_v1";
   const DELAY_STORAGE_KEY = "bt_toeic_loop_delay_v1";
   const PRONUN_LANG_STORAGE_KEY = "bt_toeic_pronun_lang_v1";
+  const SHOW_IMAGES_STORAGE_KEY = "bt_toeic_show_images_v1";
   const LOOP_ICON = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>`;
   const PAUSE_ICON = `<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>`;
   const MIC_ICON = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>`;
@@ -27,6 +28,17 @@
       /* ignore */
     }
     return "en-US";
+  }
+
+  function loadShowImages() {
+    try {
+      const v = localStorage.getItem(SHOW_IMAGES_STORAGE_KEY);
+      if (v === "0") return false;
+      if (v === "1") return true;
+    } catch (_) {
+      /* ignore */
+    }
+    return true;
   }
 
   function loadSpeechRate() {
@@ -52,6 +64,7 @@
   let speechRate = loadSpeechRate();
   let loopDelaySec = loadLoopDelay();
   let pronunLang = loadPronunLang();
+  let showImages = loadShowImages();
   let loopingKey = null;
   let loopSessionId = 0;
   let loopTimerId = null;
@@ -722,6 +735,22 @@
       return;
     }
 
+    const showImgBtn = e.target.closest("[data-show-images]");
+    if (showImgBtn) {
+      const nextShow = showImgBtn.dataset.showImages === "1";
+      if (nextShow !== showImages) {
+        showImages = nextShow;
+        try {
+          localStorage.setItem(SHOW_IMAGES_STORAGE_KEY, showImages ? "1" : "0");
+        } catch (_) {}
+        const prevScroll = mainScrollArea ? mainScrollArea.scrollTop : 0;
+        renderMain();
+        if (mainScrollArea) mainScrollArea.scrollTop = prevScroll;
+        APP.showToast(showImages ? "Đã bật hiển thị hình ảnh từ vựng" : "Đã ẩn toàn bộ hình ảnh từ vựng");
+      }
+      return;
+    }
+
     const pronunLangBtn = e.target.closest("[data-pronun-lang]");
     if (pronunLangBtn) {
       const nextLang = pronunLangBtn.dataset.pronunLang;
@@ -916,13 +945,14 @@
   }
 
   function renderTermCard(term) {
-    const mediaHtml = term.image
-      ? `
+    const mediaHtml =
+      showImages && term.image
+        ? `
         <div class="termlist-item-media">
           <img src="${APP.escapeHtml(term.image)}" alt="${APP.escapeHtml(term.word)}" loading="lazy" onerror="this.parentElement.style.display='none'" />
         </div>
       `
-      : "";
+        : "";
 
     const examplesHtml =
       term.examples && term.examples.length > 0
@@ -1085,6 +1115,13 @@
           <div class="audio-pill-group">
             <button type="button" class="pager-pill${pronunLang === "en-US" ? " is-active" : ""}" data-pronun-lang="en-US">US</button>
             <button type="button" class="pager-pill${pronunLang === "en-GB" ? " is-active" : ""}" data-pronun-lang="en-GB">UK</button>
+          </div>
+        </div>
+        <div class="audio-setting-group">
+          <span class="audio-setting-label">Hình ảnh:</span>
+          <div class="audio-pill-group">
+            <button type="button" class="pager-pill${showImages ? " is-active" : ""}" data-show-images="1">Hiện</button>
+            <button type="button" class="pager-pill${!showImages ? " is-active" : ""}" data-show-images="0">Ẩn</button>
           </div>
         </div>
       </div>

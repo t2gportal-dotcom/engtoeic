@@ -3,21 +3,30 @@ window.BT_TOEIC_DATA = {
   course: {
     id: 28,
     title: "Complete TOEIC",
+    menuSections: [
+      { id: "remote", label: "Lộ trình & Công việc (Remote IT)" },
+      { id: "toeic", label: "Luyện thi Complete TOEIC" }
+    ],
     menus: [
-      { id: "vocab-toeic", title: "Từ vựng TOEIC", implemented: true },
-      { id: "software-vocab", title: "Từ vựng Software (.NET & AWS)", implemented: true },
-      { id: "grammar-toeic", title: "Ngữ pháp TOEIC", implemented: false },
-      { id: "part-1", title: "Part 1: Photographs - Nghe tranh", implemented: false },
-      { id: "part-2", title: "Part 2: Question - Response - Hỏi - đáp", implemented: false },
-      { id: "part-3", title: "Part 3: Conversations - Nghe hiểu đối thoại", implemented: false },
-      { id: "part-4", title: "Part 4: Talks - Nghe hiểu bài nói", implemented: false },
-      { id: "part-5", title: "Part 5: Incomplete Sentences - Điền từ vào câu", implemented: false },
-      { id: "part-6", title: "Part 6: Text Completion - Điền từ vào đoạn văn", implemented: false },
-      { id: "part-7", title: "Part 7: Reading Comprehension - Đọc hiểu văn bản", implemented: false },
-      { id: "dictation-toeic", title: "Luyện nghe chép chính tả TOEIC", implemented: false },
-      { id: "review-flashcards", title: "Ôn tập Flashcards", implemented: false },
-      { id: "podcast-vocab", title: "Nghe thụ động từ vựng (Podcast)", implemented: true },
-      { id: "speaking-reflex", title: "Luyện phản xạ Speaking", implemented: true }
+      /* Remote IT & Practical Work English */
+      { id: "daily-routine", section: "remote", title: "Lộ trình 20 phút / ngày", implemented: true },
+      { id: "software-vocab", section: "remote", title: "Từ vựng Software (.NET & AWS)", implemented: true },
+      { id: "phrasebook", section: "remote", title: "Mẫu câu sinh tồn Dev Remote", implemented: true },
+      { id: "speaking-reflex", section: "remote", title: "Luyện phản xạ Speaking", implemented: true },
+      { id: "podcast-vocab", section: "remote", title: "Nghe thụ động từ vựng (Podcast)", implemented: true },
+
+      /* Complete TOEIC Exam Prep */
+      { id: "vocab-toeic", section: "toeic", title: "Từ vựng TOEIC", implemented: true },
+      { id: "grammar-toeic", section: "toeic", title: "Ngữ pháp TOEIC", implemented: true },
+      { id: "part-1", section: "toeic", title: "Part 1: Photographs - Nghe tranh", implemented: true },
+      { id: "part-2", section: "toeic", title: "Part 2: Question - Response - Hỏi - đáp", implemented: true },
+      { id: "part-3", section: "toeic", title: "Part 3: Conversations - Nghe hiểu đối thoại", implemented: true },
+      { id: "part-4", section: "toeic", title: "Part 4: Talks - Nghe hiểu bài nói", implemented: true },
+      { id: "part-5", section: "toeic", title: "Part 5: Incomplete Sentences - Điền từ vào câu", implemented: true },
+      { id: "part-6", section: "toeic", title: "Part 6: Text Completion - Điền từ vào đoạn văn", implemented: true },
+      { id: "part-7", section: "toeic", title: "Part 7: Reading Comprehension - Đọc hiểu văn bản", implemented: true },
+      { id: "dictation-toeic", section: "toeic", title: "Luyện nghe chép chính tả TOEIC", implemented: true },
+      { id: "review-flashcards", section: "toeic", title: "Ôn tập Flashcards", implemented: true }
     ]
   },
 

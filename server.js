@@ -1,4 +1,4 @@
-/* BT TOEIC — Zero-dependency static server + JSON File Database API (data/videos.json) */
+/* BT TOEIC — Zero-dependency Static Server + Unified JSON File Database API (data/*.json) */
 "use strict";
 
 const http = require("http");
@@ -9,39 +9,55 @@ const PORT = parseInt(process.env.PORT, 10) || 3000;
 const HOST = process.env.HOST || "127.0.0.1";
 const ROOT_DIR = __dirname;
 const DATA_DIR = path.join(ROOT_DIR, "data");
-const VIDEOS_DB_PATH = path.join(DATA_DIR, "videos.json");
-const MAX_BODY_BYTES = 5 * 1024 * 1024; // 5MB safety cap
+const MAX_BODY_BYTES = 8 * 1024 * 1024; // 8MB safety cap
 
-const DEFAULT_DB = {
-  version: 1,
-  updatedAt: new Date().toISOString(),
-  categories: [
-    {
-      id: "speaking",
-      name: "Speaking",
-      description: "Luyện nói, phản xạ và phát âm tiếng Anh",
-      color: "#4f46e5"
-    },
-    {
-      id: "listening",
-      name: "Listening",
-      description: "Luyện nghe chủ động, podcast và hội thoại",
-      color: "#10b981"
-    },
-    {
-      id: "shadowing",
-      name: "Shadowing",
-      description: "Nghe và nhại theo ngữ điệu người bản xứ",
-      color: "#f59e0b"
-    },
-    {
-      id: "daily-english",
-      name: "Giao tiếp thực tế",
-      description: "Tình huống giao tiếp công sở và đời sống hằng ngày",
-      color: "#0ea5e9"
-    }
-  ],
-  videos: []
+const ALLOWED_DBS = {
+  videos: {
+    file: "videos.json",
+    defaultData: () => ({
+      version: 1,
+      updatedAt: new Date().toISOString(),
+      categories: [
+        { id: "speaking", name: "Speaking", description: "Luyện nói, phản xạ và phát âm tiếng Anh", color: "#4f46e5" },
+        { id: "listening", name: "Listening", description: "Luyện nghe chủ động, podcast và hội thoại", color: "#10b981" },
+        { id: "shadowing", name: "Shadowing", description: "Nghe và nhại theo ngữ điệu người bản xứ", color: "#f59e0b" },
+        { id: "daily-english", name: "Giao tiếp thực tế", description: "Tình huống giao tiếp công sở và đời sống hằng ngày", color: "#0ea5e9" }
+      ],
+      videos: []
+    })
+  },
+  phrasebook: {
+    file: "phrasebook.json",
+    defaultData: () => ({
+      version: 1,
+      updatedAt: new Date().toISOString(),
+      categories: [],
+      phrases: []
+    })
+  },
+  "speaking-custom": {
+    file: "speaking-custom.json",
+    defaultData: () => ({
+      version: 1,
+      updatedAt: new Date().toISOString(),
+      customCategories: [],
+      customPrompts: [],
+      history: []
+    })
+  },
+  "daily-routine": {
+    file: "daily-routine.json",
+    defaultData: () => ({
+      version: 1,
+      updatedAt: new Date().toISOString(),
+      targetMinutes: 20,
+      currentSwTopicIndex: 0,
+      completedDates: [],
+      dailyChecks: {},
+      customTasks: [],
+      starredWords: []
+    })
+  }
 };
 
 const MIME_TYPES = {
@@ -59,39 +75,42 @@ const MIME_TYPES = {
   ".webmanifest": "application/manifest+json; charset=utf-8"
 };
 
-function ensureDbFile() {
+function getDbFilePath(dbName) {
+  const entry = ALLOWED_DBS[dbName];
+  if (!entry) return null;
+  return path.join(DATA_DIR, entry.file);
+}
+
+function ensureDbFile(dbName) {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
-  if (!fs.existsSync(VIDEOS_DB_PATH)) {
-    fs.writeFileSync(VIDEOS_DB_PATH, JSON.stringify(DEFAULT_DB, null, 2) + "\n", "utf8");
+  const filePath = getDbFilePath(dbName);
+  if (!filePath) return null;
+  if (!fs.existsSync(filePath)) {
+    const initial = ALLOWED_DBS[dbName].defaultData();
+    fs.writeFileSync(filePath, JSON.stringify(initial, null, 2) + "\n", "utf8");
   }
+  return filePath;
 }
 
-function readDb() {
-  ensureDbFile();
-  const raw = fs.readFileSync(VIDEOS_DB_PATH, "utf8");
-  const parsed = JSON.parse(raw);
-  return {
-    version: Number(parsed.version) || 1,
-    updatedAt: parsed.updatedAt || new Date().toISOString(),
-    categories: Array.isArray(parsed.categories) ? parsed.categories : DEFAULT_DB.categories,
-    videos: Array.isArray(parsed.videos) ? parsed.videos : []
-  };
+function readDb(dbName) {
+  const filePath = ensureDbFile(dbName);
+  const raw = fs.readFileSync(filePath, "utf8");
+  return JSON.parse(raw);
 }
 
-function writeDb(payload) {
-  ensureDbFile();
-  const normalized = {
-    version: 1,
-    updatedAt: new Date().toISOString(),
-    categories: Array.isArray(payload.categories) ? payload.categories : [],
-    videos: Array.isArray(payload.videos) ? payload.videos : []
+function writeDb(dbName, payload) {
+  const filePath = ensureDbFile(dbName);
+  const toSave = {
+    ...(payload && typeof payload === "object" ? payload : {}),
+    version: Number(payload && payload.version) || 1,
+    updatedAt: new Date().toISOString()
   };
-  const tmpPath = VIDEOS_DB_PATH + ".tmp";
-  fs.writeFileSync(tmpPath, JSON.stringify(normalized, null, 2) + "\n", "utf8");
-  fs.renameSync(tmpPath, VIDEOS_DB_PATH);
-  return normalized;
+  const tmpPath = filePath + ".tmp";
+  fs.writeFileSync(tmpPath, JSON.stringify(toSave, null, 2) + "\n", "utf8");
+  fs.renameSync(tmpPath, filePath);
+  return toSave;
 }
 
 function sendJson(res, statusCode, body) {
@@ -141,7 +160,6 @@ function serveStaticFile(reqPath, res) {
     return;
   }
 
-  // Block hidden dotfiles like .git
   const segments = relativePath.split(/[\\/]/);
   if (segments.some((seg) => seg.startsWith("."))) {
     res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
@@ -169,42 +187,56 @@ function serveStaticFile(reqPath, res) {
   });
 }
 
+async function handleDbRequest(dbName, req, res) {
+  if (!ALLOWED_DBS[dbName]) {
+    return sendJson(res, 404, { ok: false, error: "JSON database not found" });
+  }
+
+  if (req.method === "GET") {
+    try {
+      const db = readDb(dbName);
+      return sendJson(res, 200, db);
+    } catch (err) {
+      return sendJson(res, 500, { ok: false, error: `Không đọc được data/${dbName}.json: ${err.message}` });
+    }
+  }
+
+  if (req.method === "PUT" || req.method === "POST") {
+    try {
+      const rawBody = await readRequestBody(req);
+      const parsed = JSON.parse(rawBody);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return sendJson(res, 400, { ok: false, error: "Payload JSON phải là object hợp lệ." });
+      }
+      const saved = writeDb(dbName, parsed);
+      return sendJson(res, 200, { ok: true, data: saved });
+    } catch (err) {
+      return sendJson(res, 400, { ok: false, error: `Không lưu được data/${dbName}.json: ${err.message}` });
+    }
+  }
+
+  return sendJson(res, 405, { ok: false, error: "Method Not Allowed" });
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || `${HOST}:${PORT}`}`);
   const pathname = url.pathname;
 
   if (pathname === "/api/health" && req.method === "GET") {
-    return sendJson(res, 200, { ok: true, storage: "json-file", file: "data/videos.json" });
+    return sendJson(res, 200, {
+      ok: true,
+      storage: "json-file",
+      databases: Object.keys(ALLOWED_DBS)
+    });
   }
 
   if (pathname === "/api/videos") {
-    if (req.method === "GET") {
-      try {
-        const db = readDb();
-        return sendJson(res, 200, db);
-      } catch (err) {
-        return sendJson(res, 500, { ok: false, error: "Không đọc được data/videos.json: " + err.message });
-      }
-    }
+    return handleDbRequest("videos", req, res);
+  }
 
-    if (req.method === "PUT" || req.method === "POST") {
-      try {
-        const rawBody = await readRequestBody(req);
-        const parsed = JSON.parse(rawBody);
-        if (!parsed || !Array.isArray(parsed.categories) || !Array.isArray(parsed.videos)) {
-          return sendJson(res, 400, {
-            ok: false,
-            error: "Dữ liệu không hợp lệ: cần có mảng categories và videos."
-          });
-        }
-        const saved = writeDb(parsed);
-        return sendJson(res, 200, { ok: true, data: saved });
-      } catch (err) {
-        return sendJson(res, 400, { ok: false, error: "Không lưu được data/videos.json: " + err.message });
-      }
-    }
-
-    return sendJson(res, 405, { ok: false, error: "Method Not Allowed" });
+  const dbMatch = /^\/api\/db\/([a-z0-9-]+)$/.exec(pathname);
+  if (dbMatch) {
+    return handleDbRequest(dbMatch[1], req, res);
   }
 
   if (req.method !== "GET" && req.method !== "HEAD") {
@@ -216,10 +248,10 @@ const server = http.createServer(async (req, res) => {
   serveStaticFile(pathname, res);
 });
 
-ensureDbFile();
+Object.keys(ALLOWED_DBS).forEach((name) => ensureDbFile(name));
 
 server.listen(PORT, HOST, () => {
   console.log(`BT TOEIC server dang chay tai: http://${HOST}:${PORT}`);
-  console.log(`Trang Video Speaking & Listening: http://${HOST}:${PORT}/videos.html`);
-  console.log(`File JSON database: ${VIDEOS_DB_PATH}`);
+  console.log(`Mo trinh duyet: http://${HOST}:${PORT}/index.html`);
+  console.log(`Luu truc tiep JSON vao thu muc: ${DATA_DIR}`);
 });

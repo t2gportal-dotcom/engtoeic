@@ -21,16 +21,7 @@
   document.title = `${part.title} - Complete TOEIC - BT TOEIC`;
 
   function renderSidebar() {
-    sidebarMenuList.innerHTML = APP.DATA.course.menus
-      .map((menu) => {
-        const isActive = menu.id === part.key;
-        return `
-          <a href="${APP.getMenuHref(menu.id)}" class="learncourse-sidebar-item${isActive ? " is-active" : ""}">
-            <span>${APP.escapeHtml(menu.title)}</span>
-          </a>
-        `;
-      })
-      .join("");
+    APP.renderCourseSidebar(sidebarMenuList, part.key);
   }
 
   function renderBreadcrumb() {

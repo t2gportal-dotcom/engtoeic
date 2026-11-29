@@ -43,16 +43,7 @@
   }
 
   function renderSidebar() {
-    sidebarMenuList.innerHTML = APP.DATA.course.menus
-      .map((menu) => {
-        const isActive = menu.id === "review-flashcards";
-        return `
-          <a href="${APP.getMenuHref(menu.id)}" class="learncourse-sidebar-item${isActive ? " is-active" : ""}">
-            <span>${APP.escapeHtml(menu.title)}</span>
-          </a>
-        `;
-      })
-      .join("");
+    APP.renderCourseSidebar(sidebarMenuList, "review-flashcards");
   }
 
   function renderBreadcrumb() {
