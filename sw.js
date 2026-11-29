@@ -1,5 +1,5 @@
 /* BT TOEIC — Lightweight Service Worker for PWA install & fast asset caching */
-const CACHE_NAME = "bt-toeic-shell-v7";
+const CACHE_NAME = "bt-toeic-shell-v8";
 const SHELL_ASSETS = [
   "./login.html",
   "./index.html",
@@ -69,5 +69,28 @@ self.addEventListener("fetch", (event) => {
         return resp;
       })
       .catch(() => caches.match(event.request))
+  );
+});
+
+/* Focus or open the study page when the user clicks a Study Reminder OS notification */
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetHref = (event.notification.data && event.notification.data.href) || "software-vocab.html";
+  const targetUrl = new URL(targetHref, self.location.origin + self.location.pathname).href;
+
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if (client.url.startsWith(self.location.origin) && "focus" in client) {
+          if (typeof client.navigate === "function") {
+            client.navigate(targetUrl).catch(() => {});
+          }
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+    })
   );
 });

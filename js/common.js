@@ -342,7 +342,7 @@ window.BT_TOEIC_APP = (function () {
       sidebarBackdrop.addEventListener("click", () => wrapper.classList.remove("is-mobile-open"));
     }
 
-    /* User dropdown (sync logged-in user + inject Logout action) */
+    /* User dropdown (sync logged-in user + inject Reminder Settings + Logout action) */
     const userMenuBtn = document.getElementById("userMenuBtn");
     const userDropdown = document.getElementById("userDropdown");
     if (userMenuBtn && userDropdown) {
@@ -352,16 +352,26 @@ window.BT_TOEIC_APP = (function () {
           const nameEl = userDropdown.querySelector(".user-dropdown-name");
           const subEl = userDropdown.querySelector(".user-dropdown-sub");
           if (nameEl) nameEl.textContent = session.displayName;
-          if (subEl) subEl.textContent = `BT TOEIC • ${session.role}`;
+          if (subEl) subEl.textContent = `BT • ${session.role}`;
         }
-        if (!userDropdown.querySelector("[data-action='logout']")) {
-          const logoutLink = document.createElement("a");
-          logoutLink.href = "#";
-          logoutLink.className = "user-dropdown-item text-danger";
-          logoutLink.dataset.action = "logout";
-          logoutLink.textContent = "Đăng xuất";
-          userDropdown.appendChild(logoutLink);
-        }
+      }
+
+      if (!userDropdown.querySelector("[data-action='reminder-settings']")) {
+        const remLink = document.createElement("a");
+        remLink.href = "#";
+        remLink.className = "user-dropdown-item reminder-menu-item";
+        remLink.dataset.action = "reminder-settings";
+        remLink.innerHTML = `<span>Cài đặt nhắc nhở học</span><span class="reminder-menu-pill" id="reminderMenuPill">Tắt</span>`;
+        userDropdown.appendChild(remLink);
+      }
+
+      if (window.BT_TOEIC_AUTH && !userDropdown.querySelector("[data-action='logout']")) {
+        const logoutLink = document.createElement("a");
+        logoutLink.href = "#";
+        logoutLink.className = "user-dropdown-item text-danger";
+        logoutLink.dataset.action = "logout";
+        logoutLink.textContent = "Đăng xuất";
+        userDropdown.appendChild(logoutLink);
       }
 
       userMenuBtn.addEventListener("click", (e) => {
@@ -369,6 +379,7 @@ window.BT_TOEIC_APP = (function () {
         const willOpen = userDropdown.hidden;
         userDropdown.hidden = !willOpen;
         userMenuBtn.setAttribute("aria-expanded", String(willOpen));
+        if (willOpen) syncReminderMenuUi();
       });
       document.addEventListener("click", (e) => {
         if (!userDropdown.hidden && !e.target.closest(".user-menu-wrapper")) {
@@ -383,7 +394,9 @@ window.BT_TOEIC_APP = (function () {
         if (!action) return;
         e.preventDefault();
         userDropdown.hidden = true;
-        if (action === "logout" && window.BT_TOEIC_AUTH) {
+        if (action === "reminder-settings") {
+          openReminderSettingsModal();
+        } else if (action === "logout" && window.BT_TOEIC_AUTH) {
           window.BT_TOEIC_AUTH.logout();
         } else if (action === "reset-progress") {
           saveCompletedSet(new Set(DATA.defaultCompletedIds));
@@ -394,6 +407,8 @@ window.BT_TOEIC_APP = (function () {
         }
       });
     }
+
+    initStudyReminderEngine();
 
     /* Right Drawer (Dictionary & Notes) */
     const rightDrawer = document.getElementById("rightDrawer");
@@ -537,6 +552,504 @@ window.BT_TOEIC_APP = (function () {
         });
       }
     });
+  }
+
+  /* ========================================================================
+     Global Study Reminder Notification Engine (Works across all pages)
+     ======================================================================== */
+  const REMINDER_STORAGE_KEY = "bt_toeic_study_reminder_v1";
+  const REMINDER_TARGETS = [
+    { id: "software-vocab", label: "Từ vựng Software (.NET & AWS)", href: "software-vocab.html" },
+    { id: "flashcards", label: "Từ vựng TOEIC (Flashcards)", href: "flashcards.html?list=1" },
+    { id: "daily-routine", label: "Lộ trình 20 phút / ngày", href: "daily-routine.html" },
+    { id: "phrasebook", label: "Mẫu câu sinh tồn Dev Remote", href: "phrasebook.html" },
+    { id: "speaking", label: "Luyện phản xạ Speaking 30s", href: "speaking.html?cat=software" }
+  ];
+
+  const DEFAULT_REMINDER = {
+    enabled: false,
+    intervalMin: 15,
+    target: "software-vocab",
+    includeWord: true,
+    sound: true,
+    nextTriggerAt: 0,
+    lastFiredAt: 0
+  };
+
+  let reminderTickId = null;
+  let modalCountdownId = null;
+
+  function loadReminderConfig() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(REMINDER_STORAGE_KEY) || "null");
+      if (parsed && typeof parsed === "object") {
+        return {
+          ...DEFAULT_REMINDER,
+          ...parsed,
+          intervalMin: Math.min(240, Math.max(1, parseInt(parsed.intervalMin, 10) || 15))
+        };
+      }
+    } catch (_) {}
+    return { ...DEFAULT_REMINDER };
+  }
+
+  function saveReminderConfig(cfg) {
+    try {
+      localStorage.setItem(REMINDER_STORAGE_KEY, JSON.stringify(cfg));
+    } catch (_) {}
+  }
+
+  function getReminderTargetInfo(targetId) {
+    return REMINDER_TARGETS.find((t) => t.id === targetId) || REMINDER_TARGETS[0];
+  }
+
+  function formatRemainingMs(ms) {
+    const totalSec = Math.max(0, Math.ceil(ms / 1000));
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return `${m} phút ${s < 10 ? "0" : ""}${s} giây`;
+  }
+
+  function playReminderChime() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const notes = [587.33, 880]; // D5 -> A5 gentle pleasant chime
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        const t0 = ctx.currentTime + i * 0.16;
+        gain.gain.setValueAtTime(0.001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.1, t0 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.36);
+      });
+      setTimeout(() => {
+        try {
+          ctx.close();
+        } catch (_) {}
+      }, 900);
+    } catch (_) {}
+  }
+
+  function pickRandomReminderWord() {
+    if (window.BT_TOEIC_SW_VOCAB_DATA && Array.isArray(window.BT_TOEIC_SW_VOCAB_DATA.topics)) {
+      const swWords = window.BT_TOEIC_SW_VOCAB_DATA.topics.flatMap((t) => t.words || []);
+      if (swWords.length > 0) {
+        return swWords[Math.floor(Math.random() * swWords.length)];
+      }
+    }
+    if (ALL_WORDS_FLAT.length > 0) {
+      return ALL_WORDS_FLAT[Math.floor(Math.random() * ALL_WORDS_FLAT.length)];
+    }
+    return null;
+  }
+
+  function buildReminderContent(cfg) {
+    const targetInfo = getReminderTargetInfo(cfg.target);
+    const title = "Đã đến lúc ôn từ vựng rồi!";
+    let body = `Nghỉ tay 3 phút ôn "${targetInfo.label}" để giữ phản xạ tiếng Anh nhé!`;
+    if (cfg.includeWord) {
+      const w = pickRandomReminderWord();
+      if (w) {
+        const shortMeaning = String(w.meaning || "").split("\n")[0].trim();
+        body = `Từ gợi nhớ: "${w.word}" ${w.phonetic || ""} — ${shortMeaning}. Bấm để học ${targetInfo.label}!`;
+      }
+    }
+    return { title, body, href: targetInfo.href, targetLabel: targetInfo.label };
+  }
+
+  function showInAppReminderPopup(content) {
+    const existing = document.getElementById("btStudyReminderPopup");
+    if (existing) existing.remove();
+
+    const popup = document.createElement("div");
+    popup.id = "btStudyReminderPopup";
+    popup.className = "rem-floating-popup";
+    popup.setAttribute("role", "alert");
+    popup.innerHTML = `
+      <div class="rem-floating-top">
+        <div class="rem-floating-title">${escapeHtml(content.title)}</div>
+        <button type="button" class="drawer-close-btn" id="remPopupCloseBtn" aria-label="Đóng" style="width:26px; height:26px; font-size:18px;">&times;</button>
+      </div>
+      <div class="rem-floating-body">${escapeHtml(content.body)}</div>
+      <div class="rem-floating-actions">
+        <a href="${escapeHtml(content.href)}" class="btn btn-primary" style="height:34px; padding:0 14px; font-size:12.5px;">Học ngay &rarr;</a>
+        <button type="button" class="btn btn-outline" id="remSnoozeBtn" style="height:34px; padding:0 12px; font-size:12.5px;">Nhắc lại sau 5p</button>
+      </div>
+    `;
+    document.body.appendChild(popup);
+
+    const closeBtn = document.getElementById("remPopupCloseBtn");
+    const snoozeBtn = document.getElementById("remSnoozeBtn");
+    if (closeBtn) closeBtn.addEventListener("click", () => popup.remove());
+    if (snoozeBtn) {
+      snoozeBtn.addEventListener("click", () => {
+        const cfg = loadReminderConfig();
+        cfg.enabled = true;
+        cfg.nextTriggerAt = Date.now() + 5 * 60 * 1000;
+        saveReminderConfig(cfg);
+        syncReminderMenuUi();
+        popup.remove();
+        showToast("Đã hẹn nhắc lại sau 5 phút!");
+      });
+    }
+  }
+
+  function fireStudyReminder(isTest) {
+    const cfg = loadReminderConfig();
+    const content = buildReminderContent(cfg);
+
+    if (cfg.sound) playReminderChime();
+    showInAppReminderPopup(content);
+
+    if ("Notification" in window && Notification.permission === "granted") {
+      const notifOpts = {
+        body: content.body,
+        icon: "assets/icons/icon-192.png",
+        badge: "assets/icons/icon-192.png",
+        tag: isTest ? "bt-study-reminder-test" : "bt-study-reminder",
+        renotify: true,
+        data: { href: content.href }
+      };
+
+      const fallbackNative = () => {
+        try {
+          const n = new Notification(content.title, notifOpts);
+          n.onclick = () => {
+            window.focus();
+            window.location.href = content.href;
+            n.close();
+          };
+        } catch (_) {}
+      };
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker
+          .getRegistration()
+          .then((reg) => {
+            if (reg && typeof reg.showNotification === "function") {
+              reg.showNotification(content.title, notifOpts).catch(fallbackNative);
+            } else {
+              fallbackNative();
+            }
+          })
+          .catch(fallbackNative);
+      } else {
+        fallbackNative();
+      }
+    }
+  }
+
+  function syncReminderMenuUi() {
+    const cfg = loadReminderConfig();
+    const pill = document.getElementById("reminderMenuPill");
+    if (pill) {
+      pill.textContent = cfg.enabled ? `Mỗi ${cfg.intervalMin}p` : "Đang tắt";
+      pill.classList.toggle("is-on", cfg.enabled);
+    }
+
+    const badge = document.querySelector("#userMenuBtn .notif-badge");
+    if (badge) {
+      badge.textContent = cfg.enabled ? `${cfg.intervalMin}p` : "1";
+      badge.style.backgroundColor = cfg.enabled ? "var(--color-success)" : "";
+      badge.title = cfg.enabled ? `Đang bật nhắc học mỗi ${cfg.intervalMin} phút` : "";
+    }
+
+    const notifTitle = document.querySelector("#userDropdown .notif-title");
+    const notifDesc = document.querySelector("#userDropdown .notif-desc");
+    if (notifTitle && notifDesc) {
+      if (cfg.enabled && cfg.nextTriggerAt > Date.now()) {
+        notifTitle.textContent = `Nhắc học tự động • Mỗi ${cfg.intervalMin} phút`;
+        notifDesc.textContent = `Lần nhắc tiếp theo sau ${formatRemainingMs(cfg.nextTriggerAt - Date.now())}.`;
+      } else {
+        notifTitle.textContent = "Nhắc nhở học từ vựng";
+        notifDesc.textContent = "Bấm Cài đặt nhắc nhở học bên dưới để hẹn thông báo định kỳ!";
+      }
+    }
+  }
+
+  function checkAndTriggerReminder() {
+    const cfg = loadReminderConfig();
+    if (!cfg.enabled) return;
+
+    const now = Date.now();
+    if (!cfg.nextTriggerAt) {
+      cfg.nextTriggerAt = now + cfg.intervalMin * 60 * 1000;
+      saveReminderConfig(cfg);
+      return;
+    }
+
+    if (now >= cfg.nextTriggerAt) {
+      // Cross-tab deduplication: skip if another tab already fired in last 8 seconds
+      if (cfg.lastFiredAt && now - cfg.lastFiredAt < 8000) return;
+      cfg.lastFiredAt = now;
+      cfg.nextTriggerAt = now + cfg.intervalMin * 60 * 1000;
+      saveReminderConfig(cfg);
+      syncReminderMenuUi();
+      fireStudyReminder(false);
+    }
+  }
+
+  function initStudyReminderEngine() {
+    syncReminderMenuUi();
+    if (reminderTickId !== null) clearInterval(reminderTickId);
+    reminderTickId = setInterval(checkAndTriggerReminder, 4000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        checkAndTriggerReminder();
+        syncReminderMenuUi();
+      }
+    });
+    window.addEventListener("storage", (e) => {
+      if (e.key === REMINDER_STORAGE_KEY) syncReminderMenuUi();
+    });
+  }
+
+  function ensureReminderModal() {
+    let modal = document.getElementById("studyReminderModal");
+    if (modal) return modal;
+
+    modal = document.createElement("div");
+    modal.id = "studyReminderModal";
+    modal.className = "modal-overlay";
+    modal.hidden = true;
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-labelledby", "remModalTitle");
+    modal.innerHTML = `
+      <div class="modal-card" style="max-width: 520px;">
+        <div class="modal-header">
+          <div>
+            <div class="modal-eyebrow">Nhắc học tự động</div>
+            <h3 class="modal-title" id="remModalTitle">Cài đặt thông báo nhắc nhở học</h3>
+          </div>
+          <button type="button" class="modal-close-btn" id="remModalCloseBtn" aria-label="Đóng">&times;</button>
+        </div>
+        <div class="modal-body" id="remModalBody" style="max-height: 70vh;"></div>
+        <div class="modal-footer" style="justify-content: space-between; flex-wrap: wrap;">
+          <button type="button" class="btn btn-outline" id="remTestBtn" style="height:38px; padding:0 14px;">Gửi thử thông báo</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-outline" id="remCancelBtn" style="height:38px; padding:0 14px;">Đóng</button>
+            <button type="button" class="btn btn-primary" id="remSaveBtn" style="height:38px; padding:0 18px;">Lưu cài đặt</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    const closeModal = () => {
+      modal.hidden = true;
+      if (modalCountdownId) {
+        clearInterval(modalCountdownId);
+        modalCountdownId = null;
+      }
+    };
+
+    modal.querySelector("#remModalCloseBtn").addEventListener("click", closeModal);
+    modal.querySelector("#remCancelBtn").addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !modal.hidden) closeModal();
+    });
+
+    modal.querySelector("#remTestBtn").addEventListener("click", async () => {
+      if ("Notification" in window && Notification.permission === "default") {
+        try {
+          await Notification.requestPermission();
+        } catch (_) {}
+      }
+      fireStudyReminder(true);
+      renderReminderModalBody(loadReminderConfig());
+    });
+
+    modal.querySelector("#remSaveBtn").addEventListener("click", async () => {
+      const enabledEl = document.getElementById("remEnabledInput");
+      const customMinEl = document.getElementById("remCustomMinInput");
+      const targetEl = document.getElementById("remTargetSelect");
+      const includeWordEl = document.getElementById("remIncludeWordInput");
+      const soundEl = document.getElementById("remSoundInput");
+
+      const enabled = Boolean(enabledEl && enabledEl.checked);
+      const intervalMin = Math.min(240, Math.max(1, parseInt(customMinEl ? customMinEl.value : "15", 10) || 15));
+      const target = targetEl ? targetEl.value : "software-vocab";
+      const includeWord = Boolean(includeWordEl && includeWordEl.checked);
+      const sound = Boolean(soundEl && soundEl.checked);
+
+      if (enabled && "Notification" in window && Notification.permission === "default") {
+        try {
+          await Notification.requestPermission();
+        } catch (_) {}
+      }
+
+      const nextCfg = {
+        enabled,
+        intervalMin,
+        target,
+        includeWord,
+        sound,
+        nextTriggerAt: enabled ? Date.now() + intervalMin * 60 * 1000 : 0,
+        lastFiredAt: 0
+      };
+      saveReminderConfig(nextCfg);
+      syncReminderMenuUi();
+      closeModal();
+      showToast(
+        enabled
+          ? `Đã bật nhắc học mỗi ${intervalMin} phút!`
+          : "Đã tắt thông báo nhắc nhở học."
+      );
+    });
+
+    return modal;
+  }
+
+  function renderReminderModalBody(draft) {
+    const body = document.getElementById("remModalBody");
+    if (!body) return;
+    const perm = "Notification" in window ? Notification.permission : "unsupported";
+    let permHtml = "";
+    if (perm === "granted") {
+      permHtml = `
+        <div class="rem-perm-box is-granted">
+          <span><strong>Đã bật thông báo hệ thống (Windows/OS)</strong> — Thông báo sẽ hiện nổi ngay cả khi bạn đang code ở ứng dụng khác (chỉ cần giữ tab web mở ở nền).</span>
+        </div>
+      `;
+    } else if (perm === "default") {
+      permHtml = `
+        <div class="rem-perm-box">
+          <span>Cho phép thông báo ngoài trình duyệt để nhắc bạn kể cả khi đang làm việc ở cửa sổ khác.</span>
+          <button type="button" class="btn btn-primary" id="remRequestPermBtn" style="height:32px; padding:0 12px; font-size:12px;">Cho phép ngay</button>
+        </div>
+      `;
+    } else if (perm === "denied") {
+      permHtml = `
+        <div class="rem-perm-box" style="border-color:rgba(239,68,68,0.4);">
+          <span>Trình duyệt đang chặn thông báo. Bấm vào biểu tượng ổ khóa trên thanh địa chỉ &rarr; bật <strong>Notifications</strong> (khi chưa bật, web vẫn hiện thẻ nhắc trong tab).</span>
+        </div>
+      `;
+    } else {
+      permHtml = `
+        <div class="rem-perm-box">
+          <span>Trình duyệt không hỗ trợ OS Notification — web sẽ hiện khung nhắc nổi và phát chuông nhẹ ngay trên trang.</span>
+        </div>
+      `;
+    }
+
+    const presets = [5, 15, 30, 45, 60];
+    body.innerHTML = `
+      <div class="rem-toggle-card">
+        <div>
+          <div style="font-size:14px; font-weight:700; color:var(--color-text);">Bật nhắc nhở học từ vựng</div>
+          <div style="font-size:12px; color:var(--color-text-secondary);">Tự động gửi thông báo lặp lại định kỳ khi bạn đang làm việc khác.</div>
+        </div>
+        <label class="rem-switch" aria-label="Bật tắt nhắc nhở học">
+          <input type="checkbox" id="remEnabledInput"${draft.enabled ? " checked" : ""} />
+          <span class="rem-switch-slider"></span>
+        </label>
+      </div>
+
+      <div class="rem-row">
+        <span class="rem-label">Nhắc lại sau mỗi (phút)</span>
+        <div class="rem-pills">
+          ${presets
+            .map(
+              (m) =>
+                `<button type="button" class="pager-pill${draft.intervalMin === m ? " is-active" : ""}" data-rem-min="${m}">${m} phút</button>`
+            )
+            .join("")}
+          <input type="number" class="rem-custom-min" id="remCustomMinInput" min="1" max="240" value="${draft.intervalMin}" title="Tự nhập số phút (1–240)" />
+        </div>
+      </div>
+
+      <div class="rem-row">
+        <label class="rem-label" for="remTargetSelect">Khi bấm vào thông báo sẽ mở</label>
+        <select class="form-control" id="remTargetSelect" style="height:40px; padding:6px 12px;">
+          ${REMINDER_TARGETS.map(
+            (t) =>
+              `<option value="${escapeHtml(t.id)}"${draft.target === t.id ? " selected" : ""}>${escapeHtml(t.label)}</option>`
+          ).join("")}
+        </select>
+      </div>
+
+      <div class="rem-row">
+        <label class="rem-check-line">
+          <input type="checkbox" id="remIncludeWordInput"${draft.includeWord ? " checked" : ""} />
+          <span>Kèm 1 từ vựng ngẫu nhiên (phiên âm + nghĩa) ngay trong thông báo</span>
+        </label>
+        <label class="rem-check-line">
+          <input type="checkbox" id="remSoundInput"${draft.sound ? " checked" : ""} />
+          <span>Phát tiếng chuông nhẹ khi đến giờ nhắc</span>
+        </label>
+      </div>
+
+      ${permHtml}
+
+      <div class="rem-countdown-bar" id="remModalCountdown"${draft.enabled && draft.nextTriggerAt > Date.now() ? "" : " hidden"}>
+        ${
+          draft.enabled && draft.nextTriggerAt > Date.now()
+            ? `Lần nhắc tiếp theo sau: ${formatRemainingMs(draft.nextTriggerAt - Date.now())}`
+            : ""
+        }
+      </div>
+    `;
+
+    body.querySelectorAll("[data-rem-min]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const m = parseInt(btn.dataset.remMin, 10) || 15;
+        const inp = document.getElementById("remCustomMinInput");
+        if (inp) inp.value = String(m);
+        body.querySelectorAll("[data-rem-min]").forEach((b) => {
+          b.classList.toggle("is-active", parseInt(b.dataset.remMin, 10) === m);
+        });
+      });
+    });
+
+    const reqPermBtn = document.getElementById("remRequestPermBtn");
+    if (reqPermBtn && "Notification" in window) {
+      reqPermBtn.addEventListener("click", async () => {
+        try {
+          await Notification.requestPermission();
+        } catch (_) {}
+        const curDraft = {
+          enabled: Boolean(document.getElementById("remEnabledInput")?.checked),
+          intervalMin: parseInt(document.getElementById("remCustomMinInput")?.value || "15", 10) || 15,
+          target: document.getElementById("remTargetSelect")?.value || "software-vocab",
+          includeWord: Boolean(document.getElementById("remIncludeWordInput")?.checked),
+          sound: Boolean(document.getElementById("remSoundInput")?.checked),
+          nextTriggerAt: draft.nextTriggerAt
+        };
+        renderReminderModalBody(curDraft);
+      });
+    }
+  }
+
+  function openReminderSettingsModal() {
+    const modal = ensureReminderModal();
+    const cfg = loadReminderConfig();
+    renderReminderModalBody(cfg);
+    modal.hidden = false;
+
+    if (modalCountdownId) clearInterval(modalCountdownId);
+    modalCountdownId = setInterval(() => {
+      const liveCfg = loadReminderConfig();
+      const el = document.getElementById("remModalCountdown");
+      if (!el) return;
+      if (liveCfg.enabled && liveCfg.nextTriggerAt > Date.now()) {
+        el.hidden = false;
+        el.textContent = `Lần nhắc tiếp theo sau: ${formatRemainingMs(liveCfg.nextTriggerAt - Date.now())}`;
+      } else {
+        el.hidden = true;
+      }
+    }, 1000);
   }
 
   /* Shared Activity Preview Modal (for non-flashcard activities) */
