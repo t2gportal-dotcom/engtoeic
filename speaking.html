@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BT TOEIC" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <meta name="robots" content="noindex, nofollow" />
+  <script src="js/auth.js"></script>
+  <script>BT_TOEIC_AUTH.requireAuth();</script>
+  <title>Luyện phản xạ Speaking 30s - Complete TOEIC - BT TOEIC</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("bt_toeic_theme_v1");
+        if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) { }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/speaking.css" />
+</head>
+
+<body>
+  <!-- Fixed Top Navbar -->
+  <header class="topnav-wrapper">
+    <div class="topnav-left">
+      <a href="index.html" class="brand-logo" aria-label="BT TOEIC">
+        <span class="brand-text">BT TOEIC</span>
+      </a>
+    </div>
+
+    <nav class="topnav-right" aria-label="Điều hướng chính">
+      <ul class="topnav-links">
+        <li><a href="videos.html" class="topnav-link">Video</a></li>
+        <li><a href="#" class="topnav-link">Tài khoản luyện thi</a></li>
+        <li><a href="index.html" class="topnav-link is-current">Chương trình học</a></li>
+        <li><a href="#" class="topnav-link">Đề thi online</a></li>
+        <li><a href="flashcards.html?list=1" class="topnav-link">Flashcards</a></li>
+        <li><a href="#" class="topnav-link">Blog</a></li>
+        <li><a href="#" class="topnav-link">Kích hoạt tài khoản</a></li>
+      </ul>
+
+      <button type="button" class="darkmode-switch" id="darkModeSwitch" role="switch" aria-checked="false"
+        title="Bật / Tắt Dark Mode">
+        <span class="darkmode-switch-track" aria-hidden="true">
+          <span class="darkmode-switch-thumb"></span>
+        </span>
+        <span class="darkmode-switch-label">Light Mode</span>
+      </button>
+
+      <div class="user-menu-wrapper">
+        <button type="button" class="user-avatar-btn" id="userMenuBtn" aria-haspopup="true" aria-expanded="false"
+          aria-label="Tài khoản người dùng">
+          <span class="user-avatar-circle">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+              <path
+                d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z" />
+            </svg>
+          </span>
+          <span class="notif-badge">1</span>
+        </button>
+
+        <div class="user-dropdown" id="userDropdown" hidden>
+          <div class="user-dropdown-header">
+            <div class="user-dropdown-name">Học viên BT TOEIC</div>
+            <div class="user-dropdown-sub">Complete TOEIC • Đã kích hoạt</div>
+          </div>
+          <div class="user-dropdown-divider"></div>
+          <a href="index.html" class="user-dropdown-item">Từ vựng TOEIC</a>
+          <a href="podcast.html?list=1" class="user-dropdown-item">Nghe thụ động Podcast</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Learn Course Shell -->
+  <div class="learncourse-wrapper" id="learnCourseWrapper">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Fixed Left Speaking Category Sidebar (like Video page) -->
+    <aside class="learncourse-sidebar" aria-label="Danh mục Speaking">
+      <div class="learncourse-sidebar-heading">
+        <a href="speaking.html" class="sidebar-course-title">Phản xạ Speaking</a>
+        <button type="button" class="sidebar-toggle-btn" id="sidebarToggleBtn" title="Thu gọn / Mở rộng thanh bên"
+          aria-label="Thu gọn thanh bên">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <line x1="9" y1="4" x2="9" y2="20"></line>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="learncourse-sidebar-list" id="speakingSidebarList" aria-label="Danh mục chủ đề Speaking"></nav>
+
+      <div class="learncourse-sidebar-footer">
+        <button type="button" class="sp-sidebar-manage-btn" id="spSidebarManageCatsBtn">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            <line x1="12" y1="11" x2="12" y2="17"></line>
+            <line x1="9" y1="14" x2="15" y2="14"></line>
+          </svg>
+          <span>Quản lý Category</span>
+        </button>
+        <a href="index.html" class="learncourse-sidebar-back">&larr; Quay lại Chương trình học</a>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="learncourse-main">
+      <div class="learncourse-navigation">
+        <div class="learncourse-nav-left">
+          <button type="button" class="mobile-sidebar-btn" id="mobileSidebarBtn" aria-label="Mở danh mục Speaking">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+            <span>Category</span>
+          </button>
+
+          <nav class="breadcrumb" aria-label="Breadcrumb" id="breadcrumbNav"></nav>
+        </div>
+
+        <div class="learncourse-nav-right">
+          <button type="button" class="nav-icon-btn" id="openDrawerBtn" title="Từ điển &amp; Ghi chú"
+            aria-label="Mở Từ điển và Ghi chú">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <main class="learncourse-main-content" id="mainScrollArea">
+        <div class="speaking-container" id="mainContentMount"></div>
+      </main>
+    </div>
+
+    <!-- Right Dictionary / Notes Drawer -->
+    <aside class="right-drawer" id="rightDrawer" aria-label="Từ điển và Ghi chú" hidden>
+      <div class="right-drawer-header">
+        <div class="right-drawer-tabs">
+          <button type="button" class="drawer-tab is-active" data-drawer-tab="dict">Từ điển</button>
+          <button type="button" class="drawer-tab" data-drawer-tab="notes">Ghi chú</button>
+        </div>
+        <button type="button" class="drawer-close-btn" id="closeDrawerBtn" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="right-drawer-body" id="rightDrawerBody"></div>
+    </aside>
+  </div>
+
+  <!-- Right Floating Elevator Widget -->
+  <div class="site-elevator" aria-label="Công cụ nhanh">
+    <button type="button" class="elevator-btn" id="elevatorDictBtn" title="Tra từ điển nhanh">
+      <span class="elevator-dict-badge">A-V</span>
+      <span class="elevator-label">Từ điển</span>
+    </button>
+    <button type="button" class="elevator-btn" id="elevatorNotesBtn" title="Ghi chú bài học">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+      </svg>
+    </button>
+    <button type="button" class="elevator-btn" id="elevatorTopBtn" title="Lên đầu trang" aria-label="Lên đầu trang">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="18 15 12 9 6 15"></polyline>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Add Custom Question Modal -->
+  <div class="modal-overlay" id="customPromptModal" hidden role="dialog" aria-modal="true"
+    aria-labelledby="customPromptModalTitle">
+    <div class="modal-card" style="max-width: 560px;">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow">Câu hỏi tự tạo</div>
+          <h3 class="modal-title" id="customPromptModalTitle">Thêm câu hỏi Speaking mới</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="customPromptCloseBtn" aria-label="Đóng">&times;</button>
+      </div>
+      <form id="customPromptForm">
+        <div class="modal-body">
+          <div class="sp-form-group">
+            <label class="sp-form-label" for="cpQuestionInput">Câu hỏi tiếng Anh <span style="color:var(--color-danger);">*</span></label>
+            <textarea class="sp-textarea" id="cpQuestionInput" rows="2" required
+              placeholder="VD: Why do you want to work for an international company?"></textarea>
+          </div>
+          <div class="sp-form-group">
+            <label class="sp-form-label" for="cpHintInput">Gợi ý nghĩa tiếng Việt (tùy chọn)</label>
+            <input type="text" class="form-control sp-input" id="cpHintInput"
+              placeholder="VD: Tại sao bạn muốn làm việc cho một công ty quốc tế?" />
+          </div>
+          <div class="sp-form-grid">
+            <div class="sp-form-group">
+              <label class="sp-form-label" for="cpCategorySelect">Chủ đề</label>
+              <select class="form-control sp-input" id="cpCategorySelect"></select>
+            </div>
+            <div class="sp-form-group">
+              <label class="sp-form-label" for="cpLevelSelect">Trình độ</label>
+              <select class="form-control sp-input" id="cpLevelSelect">
+                <option value="A2-B1">A2-B1 (Cơ bản)</option>
+                <option value="B1-B2" selected>B1-B2 (Trung cấp)</option>
+                <option value="B2-C1">B2-C1 (Nâng cao)</option>
+              </select>
+            </div>
+          </div>
+          <div class="sp-form-group">
+            <label class="sp-form-label" for="cpKeywordsInput">Cụm từ gợi ý (phân cách bằng dấu phẩy)</label>
+            <input type="text" class="form-control sp-input" id="cpKeywordsInput"
+              placeholder="VD: First of all, In my experience, For example, Therefore" />
+          </div>
+          <div class="sp-form-group">
+            <label class="sp-form-label" for="cpSampleInput">Câu trả lời mẫu (tùy chọn)</label>
+            <textarea class="sp-textarea" id="cpSampleInput" rows="3"
+              placeholder="Gõ đoạn trả lời mẫu để nghe lại và đối chiếu sau khi nói..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="customPromptCancelBtn">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu câu hỏi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Manage Categories Modal -->
+  <div class="modal-overlay" id="spCategoryModal" hidden role="dialog" aria-modal="true"
+    aria-labelledby="spCategoryModalTitle">
+    <div class="modal-card" style="max-width: 580px;">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow">Phân loại câu hỏi Speaking</div>
+          <h3 class="modal-title" id="spCategoryModalTitle">Quản lý Category</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="spCatModalCloseBtn" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body" style="max-height: 68vh;">
+        <form id="spCategoryForm" class="sp-cat-form-card">
+          <div class="sp-form-grid">
+            <div class="sp-form-group">
+              <label class="sp-form-label" for="spCatNameInput">Tên Category mới <span style="color:var(--color-danger);">*</span></label>
+              <input type="text" class="form-control sp-input" id="spCatNameInput" required
+                placeholder="VD: System Design, Microservices..." />
+            </div>
+            <div class="sp-form-group">
+              <label class="sp-form-label">Màu nhãn</label>
+              <div class="sp-swatch-row" id="spCatSwatches"></div>
+            </div>
+          </div>
+          <div class="sp-form-group">
+            <label class="sp-form-label" for="spCatDescInput">Mô tả ngắn</label>
+            <input type="text" class="form-control sp-input" id="spCatDescInput"
+              placeholder="Mô tả nội dung luyện phản xạ của danh mục này..." />
+          </div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary" style="height:36px; padding:0 16px; font-size:13px;">+ Thêm Category</button>
+          </div>
+        </form>
+
+        <div class="sp-cat-list-label">Danh mục hiện có</div>
+        <div class="sp-cat-manage-list" id="spCatManageList"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="spCatModalDoneBtn">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="js/vocab-data.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/speaking-data.js"></script>
+  <script src="js/speaking-page.js"></script>
+</body>
+
+</html>

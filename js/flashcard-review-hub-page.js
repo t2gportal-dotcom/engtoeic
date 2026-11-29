@@ -90,7 +90,8 @@
                   <div class="review-hub-card-meta">${list.wordCount} từ vựng • Complete TOEIC</div>
                 </div>
                 <div class="review-hub-card-actions">
-                  <a href="review.html?list=${list.number}" class="btn btn-primary" style="flex:1; height:34px; font-size:13px;">Ôn tập ngay</a>
+                  <a href="review.html?list=${list.number}" class="btn btn-primary" style="flex:1; height:34px; font-size:13px;">Ôn tập</a>
+                  <a href="podcast.html?list=${list.number}" class="btn btn-outline" style="height:34px; padding:0 10px; font-size:13px;" title="Nghe thụ động Podcast">Podcast</a>
                   <a href="flashcards.html?list=${list.number}" class="btn btn-outline" style="height:34px; padding:0 10px; font-size:13px;">Xem từ</a>
                 </div>
               </article>

@@ -5,6 +5,7 @@ window.BT_TOEIC_DATA = {
     title: "Complete TOEIC",
     menus: [
       { id: "vocab-toeic", title: "Từ vựng TOEIC", implemented: true },
+      { id: "software-vocab", title: "Từ vựng Software (.NET & AWS)", implemented: true },
       { id: "grammar-toeic", title: "Ngữ pháp TOEIC", implemented: false },
       { id: "part-1", title: "Part 1: Photographs - Nghe tranh", implemented: false },
       { id: "part-2", title: "Part 2: Question - Response - Hỏi - đáp", implemented: false },
@@ -15,7 +16,8 @@ window.BT_TOEIC_DATA = {
       { id: "part-7", title: "Part 7: Reading Comprehension - Đọc hiểu văn bản", implemented: false },
       { id: "dictation-toeic", title: "Luyện nghe chép chính tả TOEIC", implemented: false },
       { id: "review-flashcards", title: "Ôn tập Flashcards", implemented: false },
-      { id: "renew-account", title: "Gia hạn tài khoản", implemented: false }
+      { id: "podcast-vocab", title: "Nghe thụ động từ vựng (Podcast)", implemented: true },
+      { id: "speaking-reflex", title: "Luyện phản xạ Speaking", implemented: true }
     ]
   },
 

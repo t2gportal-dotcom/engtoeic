@@ -118,9 +118,12 @@ window.BT_TOEIC_APP = (function () {
 
   function getMenuHref(menuId) {
     if (menuId === "vocab-toeic") return "index.html";
+    if (menuId === "software-vocab") return "software-vocab.html";
     if (menuId === "grammar-toeic") return "grammar.html";
     if (menuId === "dictation-toeic") return "toeic-dictation.html";
     if (menuId === "review-flashcards") return "flashcard-review-hub.html";
+    if (menuId === "podcast-vocab") return "podcast.html?list=1";
+    if (menuId === "speaking-reflex") return "speaking.html";
     const partMatch = /^part-([1-7])$/.exec(menuId);
     if (partMatch) return `part.html?part=${partMatch[1]}`;
     return `index.html?menu=${encodeURIComponent(menuId)}`;

@@ -819,6 +819,178 @@
 .flashcard-play-wrap {
   padding-top: 18px;
   margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.flashcard-play-wrap .btn-sky {
+  flex: 1;
+  min-width: 200px;
+}
+
+.btn-podcast-launch {
+  flex: 1;
+  min-width: 200px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-gradient);
+  color: #ffffff;
+  font-size: var(--text-md);
+  font-weight: 600;
+  box-shadow: var(--shadow-primary);
+}
+
+.btn-podcast-launch:hover {
+  filter: brightness(1.06);
+}
+
+/* Software Vocabulary Topic Banner & Mini Podcast Bar */
+.sw-topic-banner-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.sw-priority-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 11px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-blue-50);
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+[data-theme="dark"] .sw-priority-pill {
+  color: #a5b4fc;
+}
+
+.sw-topic-why {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.sw-podcast-bar {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-success-bg);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--color-text);
+}
+
+.sw-podcast-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.sw-podcast-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Software Vocabulary Sample Paragraphs Section */
+.sw-paragraphs-section {
+  margin-top: 26px;
+}
+
+.sw-paragraphs-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.sw-paragraph-card {
+  padding: 20px 22px;
+  border-left: 4px solid var(--color-primary);
+}
+
+.sw-paragraph-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.sw-paragraph-title {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.sw-paragraph-scenario {
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+.sw-paragraph-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sw-paragraph-en {
+  font-size: var(--text-md);
+  line-height: 1.75;
+  color: var(--color-text);
+  margin: 0 0 12px;
+}
+
+.sw-paragraph-vi {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-subtle);
+  border: 1px solid var(--color-border-subtle);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+  margin-bottom: 12px;
+}
+
+.sw-paragraph-words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sw-paragraph-word-chip {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-blue-50);
+  color: var(--color-primary);
+}
+
+[data-theme="dark"] .sw-paragraph-word-chip {
+  color: #a5b4fc;
 }
 
 .btn-sky {
