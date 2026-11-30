@@ -138,7 +138,11 @@
     if (listKey === "temp") {
       const rawTemp = APP.loadTempPodcastQueue();
       let filteredTemp = rawTemp;
-      if (state.tempSourceFilter === "toeic" || state.tempSourceFilter === "software") {
+      if (
+        state.tempSourceFilter === "toeic" ||
+        state.tempSourceFilter === "software" ||
+        state.tempSourceFilter === "starter"
+      ) {
         filteredTemp = rawTemp.filter((x) => x.source === state.tempSourceFilter);
         if (filteredTemp.length === 0 && rawTemp.length > 0) {
           state.tempSourceFilter = "all";
@@ -147,7 +151,9 @@
       }
       items = filteredTemp.map((w, idx) => ({
         ...w,
-        listTitle: w.sourceLabel || (w.source === "software" ? "Software" : "TOEIC"),
+        listTitle:
+          w.sourceLabel ||
+          (w.source === "software" ? "Software" : w.source === "starter" ? "Starter" : "TOEIC"),
         origIdx: idx
       }));
     } else if (listKey === "all") {
@@ -606,6 +612,9 @@
         if (cur && cur.source === "software") {
           openFlashcardsLink.href = cur.topicId ? `software-vocab.html?topic=${encodeURIComponent(cur.topicId)}` : "software-vocab.html";
           openFlashcardsLink.textContent = "Mở Từ vựng Software →";
+        } else if (cur && cur.source === "starter") {
+          openFlashcardsLink.href = cur.topicId ? `starter.html?topic=${encodeURIComponent(cur.topicId)}` : "starter.html";
+          openFlashcardsLink.textContent = "Mở Starter →";
         } else {
           openFlashcardsLink.href = `flashcards.html?list=${(cur && cur.listNumber) || 1}`;
           openFlashcardsLink.textContent = "Mở Flashcards →";
@@ -897,18 +906,21 @@
     if (state.listKey !== "temp") return "";
     const rawTemp = APP.loadTempPodcastQueue();
     if (!rawTemp.length) return "";
-    const toeicCount = rawTemp.filter((x) => x.source !== "software").length;
+    const toeicCount = rawTemp.filter((x) => x.source === "toeic").length;
     const swCount = rawTemp.filter((x) => x.source === "software").length;
+    const starterCount = rawTemp.filter((x) => x.source === "starter").length;
+    const activeSources = [toeicCount > 0, swCount > 0, starterCount > 0].filter(Boolean).length;
     const filterPills =
-      toeicCount > 0 && swCount > 0
+      activeSources > 1
         ? `
           <div class="podcast-pill-row">
             <button type="button" class="pager-pill${state.tempSourceFilter === "all" ? " is-active" : ""}" data-temp-source="all">Tất cả (${rawTemp.length})</button>
-            <button type="button" class="pager-pill${state.tempSourceFilter === "toeic" ? " is-active" : ""}" data-temp-source="toeic">TOEIC (${toeicCount})</button>
-            <button type="button" class="pager-pill${state.tempSourceFilter === "software" ? " is-active" : ""}" data-temp-source="software">Software (${swCount})</button>
+            ${toeicCount > 0 ? `<button type="button" class="pager-pill${state.tempSourceFilter === "toeic" ? " is-active" : ""}" data-temp-source="toeic">TOEIC (${toeicCount})</button>` : ""}
+            ${swCount > 0 ? `<button type="button" class="pager-pill${state.tempSourceFilter === "software" ? " is-active" : ""}" data-temp-source="software">Software (${swCount})</button>` : ""}
+            ${starterCount > 0 ? `<button type="button" class="pager-pill${state.tempSourceFilter === "starter" ? " is-active" : ""}" data-temp-source="starter">Starter (${starterCount})</button>` : ""}
           </div>
         `
-        : `<span style="font-size:12.5px; color:var(--color-text-secondary);">Chỉ phát đúng ${state.playlist.length} từ trong danh sách nghe tạm</span>`;
+        : `<span style="font-size:12.5px; color:var(--color-text-secondary);">Chỉ phát đúng ${state.playlist.length} mục trong danh sách nghe tạm</span>`;
 
     return `
       <div class="podcast-temp-toolbar">

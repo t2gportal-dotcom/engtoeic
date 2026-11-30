@@ -164,7 +164,7 @@ window.BT_TOEIC_APP = (function () {
     }
     queue.push({
       id: String(rawItem.id),
-      source: rawItem.source === "software" ? "software" : "toeic",
+      source: rawItem.source === "software" ? "software" : rawItem.source === "starter" ? "starter" : "toeic",
       sourceLabel: String(rawItem.sourceLabel || ""),
       listNumber: rawItem.listNumber || null,
       topicId: rawItem.topicId || null,
@@ -187,7 +187,7 @@ window.BT_TOEIC_APP = (function () {
   }
 
   function clearTempPodcastQueue(sourceFilter) {
-    if (sourceFilter === "toeic" || sourceFilter === "software") {
+    if (sourceFilter === "toeic" || sourceFilter === "software" || sourceFilter === "starter") {
       const remaining = loadTempPodcastQueue().filter((x) => x.source !== sourceFilter);
       saveTempPodcastQueue(remaining);
       return remaining;
@@ -377,14 +377,27 @@ window.BT_TOEIC_APP = (function () {
     }
 
     const switchBtn = document.getElementById("darkModeSwitch");
-    if (canVideo && switchBtn && !document.querySelector(".mobile-topnav-pill")) {
+    if (switchBtn && !document.querySelector(".mobile-topnav-pill")) {
       const topnavRight = switchBtn.parentElement;
       if (topnavRight) {
-        const mobileVideoLink = document.createElement("a");
-        mobileVideoLink.href = "videos.html";
-        mobileVideoLink.className = "mobile-topnav-pill";
-        mobileVideoLink.textContent = "Video";
-        topnavRight.insertBefore(mobileVideoLink, switchBtn);
+        if (canVideo) {
+          const mobileVideoLink = document.createElement("a");
+          mobileVideoLink.href = "videos.html";
+          mobileVideoLink.className = "mobile-topnav-pill";
+          mobileVideoLink.textContent = "Video";
+          topnavRight.insertBefore(mobileVideoLink, switchBtn);
+        }
+        const mobileStarterLink = document.createElement("a");
+        mobileStarterLink.href = "starter.html";
+        mobileStarterLink.className = "mobile-topnav-pill";
+        mobileStarterLink.textContent = "Starter";
+        topnavRight.insertBefore(mobileStarterLink, switchBtn);
+
+        const mobileComicLink = document.createElement("a");
+        mobileComicLink.href = "comic.html";
+        mobileComicLink.className = "mobile-topnav-pill";
+        mobileComicLink.textContent = "Comic";
+        topnavRight.insertBefore(mobileComicLink, switchBtn);
       }
     }
     if (switchBtn) {
