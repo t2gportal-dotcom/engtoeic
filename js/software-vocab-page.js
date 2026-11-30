@@ -15,6 +15,9 @@
   const PAUSE_ICON = `<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>`;
   const MIC_ICON = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>`;
   const STOP_REC_ICON = `<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"></rect></svg>`;
+  const TEMP_ADD_ICON = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>`;
+  const TEMP_ADDED_ICON = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+  const TEMP_LIST_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>`;
 
   function loadCompletedTopics() {
     try {
@@ -822,10 +825,30 @@
     }
   }
 
-  function renderTermCard(term) {
+  function syncTempQueueUi() {
+    const queue = APP.loadTempPodcastQueue();
+    const idSet = new Set(queue.map((x) => x.id));
+    mainContentMount.querySelectorAll(".audio-temp-btn").forEach((btn) => {
+      const inTemp = idSet.has(btn.dataset.tempId);
+      btn.classList.toggle("is-in-temp", inTemp);
+      btn.setAttribute("aria-pressed", String(inTemp));
+      btn.title = inTemp ? "Bỏ khỏi danh sách nghe tạm" : "Thêm vào danh sách nghe thụ động tạm thời";
+      btn.innerHTML = `${inTemp ? TEMP_ADDED_ICON : TEMP_ADD_ICON}<span>${inTemp ? "Đã thêm tạm" : "Nghe tạm"}</span>`;
+    });
+    const badge = document.getElementById("swTempCountBadge");
+    if (badge) badge.textContent = String(queue.length);
+    const link = document.getElementById("swTempPodcastLink");
+    if (link) link.classList.toggle("has-items", queue.length > 0);
+  }
+
+  window.addEventListener("focus", syncTempQueueUi);
+
+  function renderTermCard(term, tempIdSet) {
     const wordKey = `sw:${activeTopic.id}:${term.word}`;
     const isLoopingWord = loopingKey === wordKey;
     const isRecordingWord = recordingKey === wordKey;
+    const tempId = APP.makeTempQueueId("software", activeTopic.id, term.word);
+    const isInTemp = tempIdSet ? tempIdSet.has(tempId) : APP.isInTempPodcastQueue(tempId);
 
     const examplesHtml =
       term.examples && term.examples.length > 0
@@ -878,6 +901,9 @@
               <button type="button" class="audio-btn audio-mic-btn${isRecordingWord ? " is-recording" : ""}" data-pronun-key="${APP.escapeHtml(wordKey)}" data-pronun-text="${APP.escapeHtml(term.word)}" title="Ghi âm kiểm tra phát âm" aria-pressed="${isRecordingWord}">
                 ${isRecordingWord ? STOP_REC_ICON : MIC_ICON}<span>${isRecordingWord ? "Đang nghe..." : "Đọc"}</span>
               </button>
+              <button type="button" class="audio-btn audio-temp-btn${isInTemp ? " is-in-temp" : ""}" data-temp-id="${APP.escapeHtml(tempId)}" data-temp-word="${APP.escapeHtml(term.word)}" title="${isInTemp ? "Bỏ khỏi danh sách nghe tạm" : "Thêm vào danh sách nghe thụ động tạm thời"}" aria-pressed="${isInTemp}">
+                ${isInTemp ? TEMP_ADDED_ICON : TEMP_ADD_ICON}<span>${isInTemp ? "Đã thêm tạm" : "Nghe tạm"}</span>
+              </button>
             </h2>
             <div class="pronun-panel-slot" data-pronun-panel="${APP.escapeHtml(wordKey)}">${renderPronunPanelHtml(wordKey)}</div>
             <div class="termlist-section-label">Định nghĩa:</div>
@@ -896,6 +922,8 @@
     if (flipIndex < 0) flipIndex = words.length - 1;
     const term = words[flipIndex];
     const firstEx = term.examples && term.examples.length > 0 ? term.examples[0] : "";
+    const flipTempId = APP.makeTempQueueId("software", activeTopic.id, term.word);
+    const flipInTemp = APP.isInTempPodcastQueue(flipTempId);
 
     return `
       <div class="review-header" style="margin-top:8px;">
@@ -915,6 +943,9 @@
             <div class="fc-audio-row">
               <button type="button" class="audio-btn" data-speak="${APP.escapeHtml(term.word)}" data-lang="en-GB">${APP.ICONS.speaker}<span>UK</span></button>
               <button type="button" class="audio-btn" data-speak="${APP.escapeHtml(term.word)}" data-lang="en-US">${APP.ICONS.speaker}<span>US</span></button>
+              <button type="button" class="audio-btn audio-temp-btn${flipInTemp ? " is-in-temp" : ""}" data-temp-id="${APP.escapeHtml(flipTempId)}" data-temp-word="${APP.escapeHtml(term.word)}" title="${flipInTemp ? "Bỏ khỏi danh sách nghe tạm" : "Thêm vào danh sách nghe thụ động tạm thời"}" aria-pressed="${flipInTemp}">
+                ${flipInTemp ? TEMP_ADDED_ICON : TEMP_ADD_ICON}<span>${flipInTemp ? "Đã thêm tạm" : "Nghe tạm"}</span>
+              </button>
             </div>
             <div class="fc-flip-hint">Nhấn vào thẻ hoặc phím Space để lật mặt sau</div>
           </div>
@@ -1054,6 +1085,8 @@
       : "";
 
     const paraCount = Array.isArray(activeTopic.paragraphs) ? activeTopic.paragraphs.length : 0;
+    const tempQueue = APP.loadTempPodcastQueue();
+    const tempIdSet = new Set(tempQueue.map((x) => x.id));
 
     const bodyHtml =
       viewMode === "flip"
@@ -1107,7 +1140,7 @@
           <section aria-label="Danh sách từ vựng ${APP.escapeHtml(activeTopic.title)}">
             ${
               visibleWords.length > 0
-                ? visibleWords.map(renderTermCard).join("")
+                ? visibleWords.map((term) => renderTermCard(term, tempIdSet)).join("")
                 : `<div class="contentblock empty-state"><h3>Không tìm thấy từ vựng</h3><p>Không có từ nào khớp với "${APP.escapeHtml(termFilterQuery.trim())}".</p></div>`
             }
           </section>
@@ -1137,6 +1170,11 @@
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
             <span>Nghe thụ động chủ đề này</span>
           </button>
+          <a href="podcast.html?list=temp" class="btn btn-temp-podcast${tempQueue.length > 0 ? " has-items" : ""}" id="swTempPodcastLink" title="Mở danh sách nghe thụ động tạm thời">
+            ${TEMP_LIST_ICON}
+            <span>Nghe tạm</span>
+            <span class="temp-count-badge" id="swTempCountBadge">${tempQueue.length}</span>
+          </a>
           ${
             paraCount > 0 && viewMode === "list"
               ? `<button type="button" class="btn btn-outline" id="swJumpParagraphsBtn" style="height:42px;">Đoạn văn mẫu (${paraCount}) &darr;</button>`
@@ -1375,6 +1413,35 @@
       const key = loopBtn.dataset.loopKey;
       if (loopingKey === key) stopLoop(true);
       else startLoop(key, loopBtn.dataset.loopText);
+      return;
+    }
+
+    /* Temporary Passive Listening Queue button */
+    const tempBtn = e.target.closest(".audio-temp-btn");
+    if (tempBtn) {
+      e.stopPropagation();
+      const targetWord = tempBtn.dataset.tempWord;
+      const term = activeTopic.words.find((w) => w.word === targetWord);
+      if (!term) return;
+      const tempId = APP.makeTempQueueId("software", activeTopic.id, term.word);
+      const res = APP.toggleTempPodcastItem({
+        id: tempId,
+        source: "software",
+        sourceLabel: `#${activeTopic.priority} ${activeTopic.title}`,
+        topicId: activeTopic.id,
+        word: term.word,
+        pos: term.pos,
+        phonetic: term.phonetic,
+        meaning: term.meaning,
+        examples: term.examples,
+        image: ""
+      });
+      syncTempQueueUi();
+      APP.showToast(
+        res.added
+          ? `Đã thêm "${term.word}" vào Nghe tạm (${res.count} từ)`
+          : `Đã bỏ "${term.word}" khỏi Nghe tạm (${res.count} từ)`
+      );
       return;
     }
 

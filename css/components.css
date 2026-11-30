@@ -1074,6 +1074,65 @@
   filter: brightness(1.06);
 }
 
+.btn-temp-podcast {
+  flex: 0 1 auto;
+  min-width: 150px;
+  height: 42px;
+  padding: 0 15px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  background-color: var(--color-success-bg);
+  color: #047857;
+  font-size: var(--text-md);
+  font-weight: 600;
+  gap: 8px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, filter 0.15s ease;
+}
+
+.btn-temp-podcast:hover {
+  border-color: #10b981;
+  filter: brightness(0.97);
+}
+
+.btn-temp-podcast.has-items {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+}
+
+.btn-temp-podcast.has-items:hover {
+  filter: brightness(1.05);
+}
+
+[data-theme="dark"] .btn-temp-podcast {
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+[data-theme="dark"] .btn-temp-podcast.has-items {
+  color: #ffffff;
+}
+
+.temp-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background-color: rgba(16, 185, 129, 0.16);
+  color: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.btn-temp-podcast.has-items .temp-count-badge {
+  background-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
 /* Software Vocabulary Topic Banner & Mini Podcast Bar */
 .sw-topic-banner-top {
   display: flex;
@@ -1450,6 +1509,36 @@
   margin-right: 6px;
   vertical-align: middle;
   font-size: 11px;
+}
+
+/* Temporary Passive Listening Queue Toggle Button */
+.audio-temp-btn {
+  background-color: rgba(16, 185, 129, 0.1);
+  color: #047857;
+}
+
+.audio-temp-btn:hover {
+  background-color: rgba(16, 185, 129, 0.18);
+}
+
+.audio-temp-btn.is-in-temp {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.28);
+}
+
+[data-theme="dark"] .audio-temp-btn {
+  background-color: rgba(52, 211, 153, 0.14);
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .audio-temp-btn:hover {
+  background-color: rgba(52, 211, 153, 0.24);
+}
+
+[data-theme="dark"] .audio-temp-btn.is-in-temp {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
 }
 
 /* Pronunciation Check (Mic Button & Accuracy Meter) */
@@ -3579,7 +3668,8 @@
   }
 
   .flashcard-play-wrap .btn-sky,
-  .btn-podcast-launch {
+  .btn-podcast-launch,
+  .btn-temp-podcast {
     min-width: 0;
     flex: 1 1 100%;
     width: 100%;

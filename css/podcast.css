@@ -26,6 +26,98 @@
   border-color: transparent;
 }
 
+.podcast-sidebar-temp {
+  border: 1px dashed rgba(16, 185, 129, 0.45);
+  background-color: rgba(16, 185, 129, 0.07);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.podcast-sidebar-temp.is-active {
+  border-style: solid;
+  border-color: transparent;
+}
+
+/* Empty Temp Queue Card */
+.podcast-empty-card {
+  text-align: center;
+  padding: 36px 24px;
+}
+
+.podcast-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: var(--color-blue-50);
+  color: var(--color-primary);
+  margin-bottom: 14px;
+}
+
+.podcast-empty-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.podcast-empty-title {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.podcast-empty-desc {
+  margin: 0 auto 20px;
+  max-width: 540px;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+.podcast-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Temp Queue Toolbar */
+.podcast-temp-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-subtle);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.podcast-clear-temp-btn {
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  background-color: rgba(239, 68, 68, 0.08);
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.podcast-clear-temp-btn:hover {
+  background-color: rgba(239, 68, 68, 0.16);
+}
+
+[data-theme="dark"] .podcast-clear-temp-btn {
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
 /* Now Playing Hero Card */
 .podcast-hero-card {
   position: relative;
@@ -401,15 +493,65 @@
 .podcast-queue-item {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   width: 100%;
-  padding: 10px 12px;
+  padding: 4px 8px 4px 4px;
   border-radius: var(--radius-md);
   border: 1px solid transparent;
   background-color: var(--color-bg-subtle);
   color: var(--color-text);
-  text-align: left;
   transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.podcast-queue-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.podcast-queue-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+  color: var(--color-text-secondary);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.podcast-queue-action-btn:hover {
+  border-color: #10b981;
+  color: #059669;
+  background-color: var(--color-success-bg);
+}
+
+.podcast-queue-action-btn.is-added {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border-color: transparent;
+  color: #ffffff;
+  font-size: 13px;
+}
+
+.podcast-queue-action-btn.is-remove:hover {
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #dc2626;
+  background-color: rgba(239, 68, 68, 0.1);
 }
 
 .podcast-queue-item:hover {
@@ -537,8 +679,13 @@
   }
 
   .podcast-queue-item {
+    gap: 6px;
+    padding: 3px 6px 3px 2px;
+  }
+
+  .podcast-queue-main {
     gap: 8px;
-    padding: 9px 10px;
+    padding: 6px;
   }
 
   .podcast-queue-num {

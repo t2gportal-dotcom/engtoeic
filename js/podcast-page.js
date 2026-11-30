@@ -39,12 +39,15 @@
 
   const rawListParam = APP.getQueryParam("list", "1");
   const initialListKey =
-    rawListParam === "all"
-      ? "all"
-      : String(Math.min(Math.max(parseInt(rawListParam, 10) || 1, 1), APP.VOCAB_LISTS.length));
+    rawListParam === "temp"
+      ? "temp"
+      : rawListParam === "all"
+        ? "all"
+        : String(Math.min(Math.max(parseInt(rawListParam, 10) || 1, 1), APP.VOCAB_LISTS.length));
 
   const state = {
-    listKey: initialListKey, // "1".."23" or "all"
+    listKey: initialListKey, // "temp" | "all" | "1".."23"
+    tempSourceFilter: "all", // "all" | "toeic" | "software"
     settings: loadSettings(),
     playlist: [],
     currentIndex: 0,
@@ -132,7 +135,22 @@
       : null;
 
     let items = [];
-    if (listKey === "all") {
+    if (listKey === "temp") {
+      const rawTemp = APP.loadTempPodcastQueue();
+      let filteredTemp = rawTemp;
+      if (state.tempSourceFilter === "toeic" || state.tempSourceFilter === "software") {
+        filteredTemp = rawTemp.filter((x) => x.source === state.tempSourceFilter);
+        if (filteredTemp.length === 0 && rawTemp.length > 0) {
+          state.tempSourceFilter = "all";
+          filteredTemp = rawTemp;
+        }
+      }
+      items = filteredTemp.map((w, idx) => ({
+        ...w,
+        listTitle: w.sourceLabel || (w.source === "software" ? "Software" : "TOEIC"),
+        origIdx: idx
+      }));
+    } else if (listKey === "all") {
       items = APP.ALL_WORDS_FLAT.map((w, idx) => ({ ...w, origIdx: idx }));
     } else {
       const list = APP.getListByNumber(listKey);
@@ -162,6 +180,7 @@
   }
 
   function getActiveListLabel() {
+    if (state.listKey === "temp") return `Danh sách nghe tạm (${state.playlist.length} từ)`;
     if (state.listKey === "all") return `Tất cả 23 List (${state.playlist.length} từ)`;
     const list = APP.getListByNumber(state.listKey);
     return `${list.title} (${list.wordCount} từ)`;
@@ -546,6 +565,13 @@
   };
 
   function renderSidebar() {
+    const tempCount = APP.loadTempPodcastQueue().length;
+    const tempItem = `
+      <button type="button" class="learncourse-sidebar-item podcast-sidebar-temp${state.listKey === "temp" ? " is-active" : ""}" data-select-list="temp">
+        <span>Nghe tạm thời</span>
+        <span class="podcast-side-count">${tempCount}</span>
+      </button>
+    `;
     const allItem = `
       <button type="button" class="learncourse-sidebar-item${state.listKey === "all" ? " is-active" : ""}" data-select-list="all">
         <span>Tất cả 23 List (Radio)</span>
@@ -561,7 +587,7 @@
       `
     ).join("");
 
-    podcastSidebarList.innerHTML = allItem + listItems;
+    podcastSidebarList.innerHTML = tempItem + allItem + listItems;
   }
 
   function renderBreadcrumb() {
@@ -575,14 +601,43 @@
       <span class="breadcrumb-current">Nghe thụ động • ${APP.escapeHtml(label)}</span>
     `;
     if (openFlashcardsLink) {
-      const listNum = state.listKey === "all" ? 1 : Number(state.listKey);
-      openFlashcardsLink.href = `flashcards.html?list=${listNum}`;
+      if (state.listKey === "temp") {
+        const cur = state.playlist[state.currentIndex];
+        if (cur && cur.source === "software") {
+          openFlashcardsLink.href = cur.topicId ? `software-vocab.html?topic=${encodeURIComponent(cur.topicId)}` : "software-vocab.html";
+          openFlashcardsLink.textContent = "Mở Từ vựng Software →";
+        } else {
+          openFlashcardsLink.href = `flashcards.html?list=${(cur && cur.listNumber) || 1}`;
+          openFlashcardsLink.textContent = "Mở Flashcards →";
+        }
+      } else {
+        const listNum = state.listKey === "all" ? 1 : Number(state.listKey);
+        openFlashcardsLink.href = `flashcards.html?list=${listNum}`;
+        openFlashcardsLink.textContent = "Mở Flashcards →";
+      }
     }
   }
 
   function renderHeroCardHtml() {
     const term = state.playlist[state.currentIndex];
-    if (!term) return "";
+    if (!term) {
+      if (state.listKey === "temp") {
+        return `
+          <section class="podcast-hero-card podcast-empty-card" id="podcastHeroCard">
+            <div class="podcast-empty-icon" aria-hidden="true">${ICONS_PLAYER.headphones}</div>
+            <h1 class="podcast-empty-title">Danh sách nghe tạm đang trống</h1>
+            <p class="podcast-empty-desc">
+              Bạn có thể bấm nút <strong>+ Nghe tạm</strong> ở từng từ trong <strong>Từ vựng TOEIC</strong>, <strong>Từ vựng Software</strong> hoặc ngay trong danh sách phát của các List bên trái để gom những từ đang học vào đây và chỉ nghe đúng các từ đó.
+            </p>
+            <div class="podcast-empty-actions">
+              <a href="flashcards.html?list=1" class="btn btn-primary">Chọn từ vựng TOEIC</a>
+              <a href="software-vocab.html" class="btn btn-outline">Chọn từ vựng Software</a>
+            </div>
+          </section>
+        `;
+      }
+      return "";
+    }
     const firstEx = term.examples && term.examples.length > 0 ? term.examples[0] : "";
     const repeatLabels = {
       list: "Lặp danh sách",
@@ -734,6 +789,10 @@
   }
 
   function renderQueueItemsHtml() {
+    if (state.playlist.length === 0) {
+      return `<div class="empty-state" style="padding:20px 0;"><p>Chưa có từ nào trong danh sách phát này.</p></div>`;
+    }
+
     const q = state.queueFilter.trim().toLowerCase();
     const filtered = state.playlist
       .map((item, idx) => ({ item, idx }))
@@ -750,27 +809,49 @@
       return `<div class="empty-state" style="padding:20px 0;"><p>Không tìm thấy từ khớp với "${APP.escapeHtml(state.queueFilter)}".</p></div>`;
     }
 
+    const tempIdSet = state.listKey !== "temp" ? new Set(APP.loadTempPodcastQueue().map((x) => x.id)) : null;
+
     return filtered
       .map(({ item, idx }) => {
         const isCur = idx === state.currentIndex;
+        let actionBtnHtml = "";
+        if (state.listKey === "temp") {
+          actionBtnHtml = `
+            <button type="button" class="podcast-queue-action-btn is-remove" data-remove-temp-id="${APP.escapeHtml(item.id)}" title="Bỏ khỏi danh sách nghe tạm" aria-label="Bỏ ${APP.escapeHtml(item.word)} khỏi danh sách nghe tạm">&times;</button>
+          `;
+        } else {
+          const itemTempId = APP.makeTempQueueId("toeic", item.listNumber || state.listKey, item.word);
+          const inTemp = tempIdSet && tempIdSet.has(itemTempId);
+          actionBtnHtml = `
+            <button type="button" class="podcast-queue-action-btn${inTemp ? " is-added" : ""}" data-toggle-temp-idx="${idx}" title="${inTemp ? "Bỏ khỏi danh sách nghe tạm" : "Thêm vào danh sách nghe tạm"}" aria-label="${inTemp ? "Bỏ khỏi nghe tạm" : "Thêm vào nghe tạm"}">${inTemp ? "&#10003;" : "+"}</button>
+          `;
+        }
+
         return `
-          <button type="button" class="podcast-queue-item${isCur ? " is-current" : ""}" data-jump-idx="${idx}">
-            <span class="podcast-queue-num">
-              ${
-                isCur && state.isPlaying
-                  ? `<span class="podcast-eq is-active" aria-hidden="true"><span></span><span></span><span></span></span>`
-                  : idx + 1
-              }
-            </span>
-            <span class="podcast-queue-info">
-              <span class="podcast-queue-word-line">
-                <span class="podcast-queue-word">${APP.escapeHtml(item.word)}</span>
-                ${item.phonetic ? `<span class="podcast-queue-phonetic">${APP.escapeHtml(item.phonetic)}</span>` : ""}
+          <div class="podcast-queue-item${isCur ? " is-current" : ""}">
+            <button type="button" class="podcast-queue-main" data-jump-idx="${idx}">
+              <span class="podcast-queue-num">
+                ${
+                  isCur && state.isPlaying
+                    ? `<span class="podcast-eq is-active" aria-hidden="true"><span></span><span></span><span></span></span>`
+                    : idx + 1
+                }
               </span>
-              <span class="podcast-queue-meaning">${APP.escapeHtml(cleanVietnameseMeaning(item.meaning))}</span>
-            </span>
-            ${state.listKey === "all" ? `<span class="podcast-queue-list-tag">${APP.escapeHtml(item.listTitle)}</span>` : ""}
-          </button>
+              <span class="podcast-queue-info">
+                <span class="podcast-queue-word-line">
+                  <span class="podcast-queue-word">${APP.escapeHtml(item.word)}</span>
+                  ${item.phonetic ? `<span class="podcast-queue-phonetic">${APP.escapeHtml(item.phonetic)}</span>` : ""}
+                </span>
+                <span class="podcast-queue-meaning">${APP.escapeHtml(cleanVietnameseMeaning(item.meaning))}</span>
+              </span>
+              ${
+                state.listKey === "all" || state.listKey === "temp"
+                  ? `<span class="podcast-queue-list-tag">${APP.escapeHtml(item.listTitle || "")}</span>`
+                  : ""
+              }
+            </button>
+            ${actionBtnHtml}
+          </div>
         `;
       })
       .join("");
@@ -812,6 +893,31 @@
     }
   }
 
+  function renderTempToolbarHtml() {
+    if (state.listKey !== "temp") return "";
+    const rawTemp = APP.loadTempPodcastQueue();
+    if (!rawTemp.length) return "";
+    const toeicCount = rawTemp.filter((x) => x.source !== "software").length;
+    const swCount = rawTemp.filter((x) => x.source === "software").length;
+    const filterPills =
+      toeicCount > 0 && swCount > 0
+        ? `
+          <div class="podcast-pill-row">
+            <button type="button" class="pager-pill${state.tempSourceFilter === "all" ? " is-active" : ""}" data-temp-source="all">Tất cả (${rawTemp.length})</button>
+            <button type="button" class="pager-pill${state.tempSourceFilter === "toeic" ? " is-active" : ""}" data-temp-source="toeic">TOEIC (${toeicCount})</button>
+            <button type="button" class="pager-pill${state.tempSourceFilter === "software" ? " is-active" : ""}" data-temp-source="software">Software (${swCount})</button>
+          </div>
+        `
+        : `<span style="font-size:12.5px; color:var(--color-text-secondary);">Chỉ phát đúng ${state.playlist.length} từ trong danh sách nghe tạm</span>`;
+
+    return `
+      <div class="podcast-temp-toolbar">
+        ${filterPills}
+        <button type="button" class="podcast-clear-temp-btn" id="podcastClearTempBtn">Xóa tất cả</button>
+      </div>
+    `;
+  }
+
   function renderMain() {
     mainContentMount.innerHTML = `
       ${renderHeroCardHtml()}
@@ -822,6 +928,7 @@
           <h2 class="podcast-settings-title">Danh sách phát (${state.playlist.length} từ)</h2>
           <input type="text" class="termlist-filter-input" id="podcastQueueSearch" placeholder="Tìm nhanh từ trong danh sách..." value="${APP.escapeHtml(state.queueFilter)}" />
         </div>
+        ${renderTempToolbarHtml()}
         <div class="podcast-queue-list" id="podcastQueueList">
           ${renderQueueItemsHtml()}
         </div>
@@ -929,6 +1036,83 @@
       return;
     }
 
+    const tempSourceBtn = e.target.closest("[data-temp-source]");
+    if (tempSourceBtn) {
+      const nextSrc = tempSourceBtn.dataset.tempSource;
+      if (nextSrc !== state.tempSourceFilter) {
+        const wasPlaying = state.isPlaying;
+        if (wasPlaying) pausePlayback("Đang lọc danh sách…");
+        state.tempSourceFilter = nextSrc;
+        buildPlaylist("temp", false);
+        renderAll();
+        if (wasPlaying && state.playlist.length) startPlayback();
+      }
+      return;
+    }
+
+    if (e.target.closest("#podcastClearTempBtn")) {
+      const scope = state.tempSourceFilter === "all" ? null : state.tempSourceFilter;
+      pausePlayback("Danh sách nghe tạm đã được xóa");
+      APP.clearTempPodcastQueue(scope);
+      state.tempSourceFilter = "all";
+      buildPlaylist("temp", false);
+      renderAll();
+      APP.showToast("Đã xóa danh sách nghe tạm!");
+      return;
+    }
+
+    const removeTempBtn = e.target.closest("[data-remove-temp-id]");
+    if (removeTempBtn) {
+      e.stopPropagation();
+      const targetId = removeTempBtn.dataset.removeTempId;
+      const wasPlaying = state.isPlaying;
+      const curItem = state.playlist[state.currentIndex];
+      const removedCurrent = curItem && curItem.id === targetId;
+      if (removedCurrent && wasPlaying) pausePlayback("Đang cập nhật danh sách…");
+      const prevIdx = state.currentIndex;
+      APP.removeTempPodcastItem(targetId);
+      buildPlaylist("temp", !removedCurrent);
+      if (removedCurrent) {
+        state.currentIndex = Math.min(prevIdx, Math.max(0, state.playlist.length - 1));
+      }
+      renderAll();
+      APP.showToast(`Đã bỏ từ khỏi danh sách nghe tạm (${state.playlist.length} từ)`);
+      if (wasPlaying && removedCurrent && state.playlist.length > 0) {
+        startPlayback();
+      }
+      return;
+    }
+
+    const toggleTempBtn = e.target.closest("[data-toggle-temp-idx]");
+    if (toggleTempBtn) {
+      e.stopPropagation();
+      const idx = parseInt(toggleTempBtn.dataset.toggleTempIdx, 10);
+      const item = !isNaN(idx) ? state.playlist[idx] : null;
+      if (!item) return;
+      const tempId = APP.makeTempQueueId("toeic", item.listNumber || state.listKey, item.word);
+      const res = APP.toggleTempPodcastItem({
+        id: tempId,
+        source: "toeic",
+        sourceLabel: item.listTitle || `List ${item.listNumber || state.listKey}`,
+        listNumber: item.listNumber || Number(state.listKey) || 1,
+        word: item.word,
+        pos: item.pos,
+        phonetic: item.phonetic,
+        meaning: item.meaning,
+        examples: item.examples,
+        image: item.image
+      });
+      renderSidebar();
+      const listEl = document.getElementById("podcastQueueList");
+      if (listEl) listEl.innerHTML = renderQueueItemsHtml();
+      APP.showToast(
+        res.added
+          ? `Đã thêm "${item.word}" vào Nghe tạm (${res.count} từ)`
+          : `Đã bỏ "${item.word}" khỏi Nghe tạm (${res.count} từ)`
+      );
+      return;
+    }
+
     const queueRow = e.target.closest("[data-jump-idx]");
     if (queueRow) {
       const idx = parseInt(queueRow.dataset.jumpIdx, 10);
@@ -959,6 +1143,15 @@
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
       jumpRelative(-1, false);
+    }
+  });
+
+  window.addEventListener("focus", () => {
+    renderSidebar();
+    if (state.listKey === "temp" && !state.isPlaying) {
+      buildPlaylist("temp", true);
+      renderBreadcrumb();
+      renderMain();
     }
   });
 

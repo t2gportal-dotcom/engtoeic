@@ -19,6 +19,9 @@
   const PAUSE_ICON = `<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>`;
   const MIC_ICON = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>`;
   const STOP_REC_ICON = `<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"></rect></svg>`;
+  const TEMP_ADD_ICON = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>`;
+  const TEMP_ADDED_ICON = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+  const TEMP_LIST_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>`;
 
   function loadPronunLang() {
     try {
@@ -818,6 +821,34 @@
       return;
     }
 
+    const tempBtn = e.target.closest(".audio-temp-btn");
+    if (tempBtn) {
+      e.stopPropagation();
+      const targetWord = tempBtn.dataset.tempWord;
+      const term = list.words.find((w) => w.word === targetWord);
+      if (!term) return;
+      const tempId = APP.makeTempQueueId("toeic", list.number, term.word);
+      const res = APP.toggleTempPodcastItem({
+        id: tempId,
+        source: "toeic",
+        sourceLabel: list.title,
+        listNumber: list.number,
+        word: term.word,
+        pos: term.pos,
+        phonetic: term.phonetic,
+        meaning: term.meaning,
+        examples: term.examples,
+        image: term.image
+      });
+      syncTempQueueUi();
+      APP.showToast(
+        res.added
+          ? `Đã thêm "${term.word}" vào Nghe tạm (${res.count} từ)`
+          : `Đã bỏ "${term.word}" khỏi Nghe tạm (${res.count} từ)`
+      );
+      return;
+    }
+
     if (e.target.closest("[data-speak]")) {
       stopPronunCheck(false);
       if (loopingKey !== null) stopLoop(false);
@@ -944,7 +975,25 @@
     return words;
   }
 
-  function renderTermCard(term) {
+  function syncTempQueueUi() {
+    const queue = APP.loadTempPodcastQueue();
+    const idSet = new Set(queue.map((x) => x.id));
+    mainContentMount.querySelectorAll(".audio-temp-btn").forEach((btn) => {
+      const inTemp = idSet.has(btn.dataset.tempId);
+      btn.classList.toggle("is-in-temp", inTemp);
+      btn.setAttribute("aria-pressed", String(inTemp));
+      btn.title = inTemp ? "Bỏ khỏi danh sách nghe tạm" : "Thêm vào danh sách nghe thụ động tạm thời";
+      btn.innerHTML = `${inTemp ? TEMP_ADDED_ICON : TEMP_ADD_ICON}<span>${inTemp ? "Đã thêm tạm" : "Nghe tạm"}</span>`;
+    });
+    const badge = document.getElementById("toeicTempCountBadge");
+    if (badge) badge.textContent = String(queue.length);
+    const link = document.getElementById("toeicTempPodcastLink");
+    if (link) link.classList.toggle("has-items", queue.length > 0);
+  }
+
+  window.addEventListener("focus", syncTempQueueUi);
+
+  function renderTermCard(term, tempIdSet) {
     const mediaHtml =
       showImages && term.image
         ? `
@@ -1003,6 +1052,8 @@
     const wordKey = `w:${term.word}`;
     const isLoopingWord = loopingKey === wordKey;
     const isRecordingWord = recordingKey === wordKey;
+    const tempId = APP.makeTempQueueId("toeic", list.number, term.word);
+    const isInTemp = tempIdSet ? tempIdSet.has(tempId) : APP.isInTempPodcastQueue(tempId);
 
     return `
       <article class="termlist-item contentblock">
@@ -1039,6 +1090,16 @@
               >
                 ${isRecordingWord ? STOP_REC_ICON : MIC_ICON}<span>${isRecordingWord ? "Đang nghe..." : "Đọc"}</span>
               </button>
+              <button
+                type="button"
+                class="audio-btn audio-temp-btn${isInTemp ? " is-in-temp" : ""}"
+                data-temp-id="${APP.escapeHtml(tempId)}"
+                data-temp-word="${APP.escapeHtml(term.word)}"
+                title="${isInTemp ? "Bỏ khỏi danh sách nghe tạm" : "Thêm vào danh sách nghe thụ động tạm thời"}"
+                aria-pressed="${isInTemp ? "true" : "false"}"
+              >
+                ${isInTemp ? TEMP_ADDED_ICON : TEMP_ADD_ICON}<span>${isInTemp ? "Đã thêm tạm" : "Nghe tạm"}</span>
+              </button>
             </h2>
             <div class="pronun-panel-slot" data-pronun-panel="${APP.escapeHtml(wordKey)}">${renderPronunPanelHtml(wordKey)}</div>
             <div class="termlist-section-label">Định nghĩa:</div>
@@ -1060,9 +1121,12 @@
       visibleWords = filteredWords.slice(30);
     }
 
+    const tempQueue = APP.loadTempPodcastQueue();
+    const tempIdSet = new Set(tempQueue.map((x) => x.id));
+
     const cardsHtml =
       visibleWords.length > 0
-        ? visibleWords.map(renderTermCard).join("")
+        ? visibleWords.map((term) => renderTermCard(term, tempIdSet)).join("")
         : `
           <div class="contentblock empty-state">
             <h3>Không tìm thấy từ vựng</h3>
@@ -1076,6 +1140,11 @@
         <a href="podcast.html?list=${list.number}" class="btn btn-podcast-launch">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
           <span>Nghe thụ động (Podcast)</span>
+        </a>
+        <a href="podcast.html?list=temp" class="btn btn-temp-podcast${tempQueue.length > 0 ? " has-items" : ""}" id="toeicTempPodcastLink" title="Mở danh sách nghe thụ động tạm thời">
+          ${TEMP_LIST_ICON}
+          <span>Nghe tạm</span>
+          <span class="temp-count-badge" id="toeicTempCountBadge">${tempQueue.length}</span>
         </a>
       </div>
 

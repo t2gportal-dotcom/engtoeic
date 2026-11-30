@@ -6,7 +6,8 @@ window.BT_TOEIC_APP = (function () {
     completed: "bt_toeic_completed_v2",
     grammarCompleted: "bt_toeic_grammar_completed_v1",
     theme: "bt_toeic_theme_v1",
-    notes: "bt_toeic_notes_v1"
+    notes: "bt_toeic_notes_v1",
+    tempPodcastQueue: "bt_toeic_temp_podcast_queue_v1"
   };
 
   const DATA = window.BT_TOEIC_DATA;
@@ -114,6 +115,85 @@ window.BT_TOEIC_APP = (function () {
     } catch (_) {
       /* ignore */
     }
+  }
+
+  /* Temporary Passive Listening (Podcast) Queue — shared across TOEIC & Software vocab */
+  function makeTempQueueId(source, scopeId, word) {
+    const src = String(source || "toeic").toLowerCase();
+    const scope = String(scopeId || "").trim().toLowerCase();
+    const w = String(word || "").trim().toLowerCase();
+    return `${src}:${scope}:${w}`;
+  }
+
+  function loadTempPodcastQueue() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.tempPodcastQueue);
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      return arr.filter((item) => item && typeof item.id === "string" && typeof item.word === "string" && item.word.trim());
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveTempPodcastQueue(items) {
+    try {
+      const clean = Array.isArray(items) ? items : [];
+      localStorage.setItem(STORAGE_KEYS.tempPodcastQueue, JSON.stringify(clean));
+    } catch (_) {
+      /* ignore */
+    }
+  }
+
+  function isInTempPodcastQueue(id) {
+    if (!id) return false;
+    return loadTempPodcastQueue().some((item) => item.id === id);
+  }
+
+  function toggleTempPodcastItem(rawItem) {
+    if (!rawItem || !rawItem.id || !rawItem.word) {
+      return { added: false, count: loadTempPodcastQueue().length };
+    }
+    const queue = loadTempPodcastQueue();
+    const idx = queue.findIndex((x) => x.id === rawItem.id);
+    if (idx >= 0) {
+      queue.splice(idx, 1);
+      saveTempPodcastQueue(queue);
+      return { added: false, count: queue.length };
+    }
+    queue.push({
+      id: String(rawItem.id),
+      source: rawItem.source === "software" ? "software" : "toeic",
+      sourceLabel: String(rawItem.sourceLabel || ""),
+      listNumber: rawItem.listNumber || null,
+      topicId: rawItem.topicId || null,
+      word: String(rawItem.word),
+      pos: String(rawItem.pos || ""),
+      phonetic: String(rawItem.phonetic || ""),
+      meaning: String(rawItem.meaning || ""),
+      examples: Array.isArray(rawItem.examples) ? rawItem.examples.slice(0, 3) : [],
+      image: rawItem.image ? String(rawItem.image) : "",
+      addedAt: Date.now()
+    });
+    saveTempPodcastQueue(queue);
+    return { added: true, count: queue.length };
+  }
+
+  function removeTempPodcastItem(id) {
+    const queue = loadTempPodcastQueue().filter((x) => x.id !== id);
+    saveTempPodcastQueue(queue);
+    return queue.length;
+  }
+
+  function clearTempPodcastQueue(sourceFilter) {
+    if (sourceFilter === "toeic" || sourceFilter === "software") {
+      const remaining = loadTempPodcastQueue().filter((x) => x.source !== sourceFilter);
+      saveTempPodcastQueue(remaining);
+      return remaining;
+    }
+    saveTempPodcastQueue([]);
+    return [];
   }
 
   function getMenuHref(menuId) {
@@ -1290,6 +1370,13 @@ window.BT_TOEIC_APP = (function () {
     saveGrammarCompletedSet,
     loadPartCompletedSet,
     savePartCompletedSet,
+    makeTempQueueId,
+    loadTempPodcastQueue,
+    saveTempPodcastQueue,
+    isInTempPodcastQueue,
+    toggleTempPodcastItem,
+    removeTempPodcastItem,
+    clearTempPodcastQueue,
     getMenuHref,
     renderCourseSidebar,
     getProgressStats,
