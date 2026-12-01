@@ -200,6 +200,7 @@ window.BT_TOEIC_APP = (function () {
     if (menuId === "daily-routine") return "daily-routine.html";
     if (menuId === "phrasebook") return "phrasebook.html";
     if (menuId === "vocab-toeic") return "index.html";
+    if (menuId === "toeic-tong-hop") return "toeic-tong-hop.html";
     if (menuId === "software-vocab") return "software-vocab.html";
     if (menuId === "grammar-toeic") return "grammar.html";
     if (menuId === "dictation-toeic") return "toeic-dictation.html";
@@ -654,7 +655,7 @@ window.BT_TOEIC_APP = (function () {
   const REMINDER_TARGETS = [
     { id: "software-vocab", label: "Từ vựng Software (.NET & AWS)", href: "software-vocab.html" },
     { id: "flashcards", label: "Từ vựng TOEIC (Flashcards)", href: "flashcards.html?list=1" },
-    { id: "daily-routine", label: "Lộ trình 20 phút / ngày", href: "daily-routine.html" },
+    { id: "daily-routine", label: "Lộ trình 60 - 120 phút / ngày", href: "daily-routine.html" },
     { id: "phrasebook", label: "Mẫu câu sinh tồn Dev Remote", href: "phrasebook.html" },
     { id: "speaking", label: "Luyện phản xạ Speaking 30s", href: "speaking.html?cat=software" }
   ];

@@ -1,11 +1,12 @@
 /* BT TOEIC — Lightweight Service Worker for PWA install & fast asset caching */
-const CACHE_NAME = "bt-toeic-shell-v12";
+const CACHE_NAME = "bt-toeic-shell-v16";
 const SHELL_ASSETS = [
   "./login.html",
   "./index.html",
   "./videos.html",
   "./starter.html",
   "./comic.html",
+  "./toeic-tong-hop.html",
   "./podcast.html",
   "./speaking.html",
   "./software-vocab.html",

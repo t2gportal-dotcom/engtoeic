@@ -5,11 +5,12 @@ window.BT_TOEIC_DATA = {
     title: "Complete TOEIC",
     menuSections: [
       { id: "remote", label: "Lộ trình & Công việc (Remote IT)" },
-      { id: "toeic", label: "Luyện thi Complete TOEIC" }
+      { id: "toeic", label: "Luyện thi Complete TOEIC" },
+      { id: "toeic-combined", label: "TOEIC tổng hợp" }
     ],
     menus: [
       /* Remote IT & Practical Work English */
-      { id: "daily-routine", section: "remote", title: "Lộ trình 20 phút / ngày", implemented: true },
+      { id: "daily-routine", section: "remote", title: "Lộ trình 60 - 120 phút / ngày", implemented: true },
       { id: "software-vocab", section: "remote", title: "Từ vựng Software (.NET & AWS)", implemented: true },
       { id: "phrasebook", section: "remote", title: "Mẫu câu sinh tồn Dev Remote", implemented: true },
       { id: "speaking-reflex", section: "remote", title: "Luyện phản xạ Speaking", implemented: true },
@@ -26,7 +27,10 @@ window.BT_TOEIC_DATA = {
       { id: "part-6", section: "toeic", title: "Part 6: Text Completion - Điền từ vào đoạn văn", implemented: true },
       { id: "part-7", section: "toeic", title: "Part 7: Reading Comprehension - Đọc hiểu văn bản", implemented: true },
       { id: "dictation-toeic", section: "toeic", title: "Luyện nghe chép chính tả TOEIC", implemented: true },
-      { id: "review-flashcards", section: "toeic", title: "Ôn tập Flashcards", implemented: true }
+      { id: "review-flashcards", section: "toeic", title: "Ôn tập Flashcards", implemented: true },
+
+      /* Combined TOEIC Vocabulary from User PDFs */
+      { id: "toeic-tong-hop", section: "toeic-combined", title: "Từ vựng TOEIC tổng hợp (2 PDF)", implemented: true }
     ]
   },
 
